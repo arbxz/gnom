@@ -1,6 +1,6 @@
 name: CI
 
-# Front-end checks only: typecheck and a production build. The Rust side is
+# Front-end checks only: typecheck, tests and a production build. The Rust side is
 # compiled by the release workflow, which is slow enough that running it on
 # every push would not earn its minutes.
 on:
@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4
@@ -22,7 +24,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: pnpm
 
       - name: Install dependencies
@@ -31,5 +33,12 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Test
+        run: pnpm test
+
       - name: Build
         run: pnpm build
+
+      - name: Version went up
+        if: github.event_name == 'pull_request' && github.base_ref == 'master'
+        run: node scripts/check-version.mjs --base origin/master --head HEAD

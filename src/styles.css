@@ -1479,9 +1479,6 @@ pre.snippet {
 .logo {
   display: inline-block;
   flex: none;
-  background: currentColor;
-  -webkit-mask: url("/gnom-mark.png") center / contain no-repeat;
-  mask: url("/gnom-mark.png") center / contain no-repeat;
 }
 
 /* Floating messages sit over busy content: near-opaque so their text is always legible. */

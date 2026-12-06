@@ -6,9 +6,9 @@ import { CATEGORY, STACK_LABEL } from "../lib/meta";
 import type { Finding } from "../lib/types";
 import { useStore } from "../state";
 
-/** The gnom creature. Drawn as a mask so it takes the current text colour in light and dark mode. */
+/** The gnom creature, the same coloured drawing as the app icon. */
 export function Logo({ size = 22 }: { size?: number }) {
-  return <span className="logo" style={{ width: size, height: size }} aria-hidden="true" />;
+  return <img className="logo" src="/gnom.png" width={size} height={size} alt="" aria-hidden="true" />;
 }
 
 /** Outlined icon tile; a category passes its pastel as the outline colour. */

@@ -101,9 +101,29 @@ export const api = {
     if (isNative) await invoke("reveal", { path });
   },
 
-  async window(action: "minimize" | "toggleMaximize" | "close" | "startDragging"): Promise<void> {
+  async window(action: "minimize" | "toggleMaximize" | "close"): Promise<void> {
     if (!isNative) return;
     const { getCurrentWindow } = await import("@tauri-apps/api/window");
     await getCurrentWindow()[action]();
   },
+
+  /** Calls `onChange` now and whenever the window is resized, maximized, made fullscreen or focused. */
+  async watchWindow(onChange: (state: WindowState) => void): Promise<() => void> {
+    if (!isNative) return () => {};
+    const { getCurrentWindow } = await import("@tauri-apps/api/window");
+    const w = getCurrentWindow();
+    const read = async () => {
+      const [maximized, fullscreen, focused] = await Promise.all([w.isMaximized(), w.isFullscreen(), w.isFocused()]);
+      onChange({ maximized, fullscreen, focused });
+    };
+    const offs = await Promise.all([w.onResized(read), w.onFocusChanged(read)]);
+    await read();
+    return () => offs.forEach((off) => off());
+  },
 };
+
+export interface WindowState {
+  maximized: boolean;
+  fullscreen: boolean;
+  focused: boolean;
+}

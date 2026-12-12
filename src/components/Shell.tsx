@@ -9,47 +9,97 @@ import {
   Info,
   LayoutDashboard,
   LayoutGrid,
-  Minus,
   Plus,
   RefreshCw,
   Settings as SettingsIcon,
-  Square,
   Trash2,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { CleanProgress } from "../lib/types";
-import { api, isNative } from "../lib/api";
+import { api, isNative, type WindowState } from "../lib/api";
+import { platform } from "../lib/platform";
 import { ago, bytes, count } from "../lib/format";
 import { CATEGORIES, CATEGORY } from "../lib/meta";
 import { useStore, type View } from "../state";
 import { AppIcon, Logo, sum } from "./ui";
 
+// Caption glyphs are drawn rather than taken from lucide: Windows draws them as
+// one 1px stroke on a 10px box, and icon-set minus, square and cross come out at
+// three different weights at that size.
+const GLYPH = { stroke: "currentColor", strokeWidth: 1, fill: "none", vectorEffect: "non-scaling-stroke" } as const;
+const CAPTION_PATHS = {
+  minimize: <path d="M0.5 5.5 H9.5" {...GLYPH} />,
+  maximize: <rect x="0.5" y="0.5" width="9" height="9" {...GLYPH} />,
+  restore: (
+    <>
+      <path d="M2.5 2.5 V0.5 H9.5 V7.5 H7.5" {...GLYPH} />
+      <rect x="0.5" y="2.5" width="7" height="7" {...GLYPH} />
+    </>
+  ),
+  close: <path d="M0.5 0.5 L9.5 9.5 M9.5 0.5 L0.5 9.5" {...GLYPH} />,
+};
+
+function Caption({ kind }: { kind: keyof typeof CAPTION_PATHS }) {
+  return (
+    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+      {CAPTION_PATHS[kind]}
+    </svg>
+  );
+}
+
+function useWindowState(): WindowState {
+  const [state, setState] = useState<WindowState>({ maximized: false, fullscreen: false, focused: true });
+  useEffect(() => {
+    let off: (() => void) | undefined;
+    let gone = false;
+    void api.watchWindow(setState).then((unlisten) => (gone ? unlisten() : (off = unlisten)));
+    return () => {
+      gone = true;
+      off?.();
+    };
+  }, []);
+  return state;
+}
+
+/**
+ * The window's title bar. On macOS the system draws the traffic lights over its
+ * left end; elsewhere the frame is off and the caption buttons are drawn here.
+ * The whole bar is a drag region: Tauri skips buttons, and double-clicking it
+ * maximizes the way the OS does.
+ */
 export function TitleBar() {
   const { scanning, startScan, result } = useStore();
+  const { maximized, fullscreen, focused } = useWindowState();
+  const classes = ["titlebar", "glass", platform, fullscreen && "fullscreen", !focused && "inactive"].filter(Boolean).join(" ");
   return (
-    <div className="titlebar glass">
-      <div className="brand" data-tauri-drag-region>
+    <div className={classes} data-tauri-drag-region="deep">
+      <div className="brand">
         <Logo />
         gnom
       </div>
       {!isNative && <span className="chip accent">Demo data</span>}
-      <div className="drag" data-tauri-drag-region onMouseDown={(e) => e.detail === 2 && api.window("toggleMaximize")} />
+      <div className="drag" />
       {result && (
         <button className="btn sm tinted" onClick={startScan} disabled={scanning}>
           <RefreshCw size={14} className={scanning ? "spin" : ""} /> {scanning ? "Scanning…" : "Rescan"}
         </button>
       )}
-      {isNative && (
+      {isNative && platform === "windows" && (
         <div className="winctl">
-          <button aria-label="Minimize" onClick={() => api.window("minimize")}>
-            <Minus size={16} />
+          <button tabIndex={-1} aria-label="Minimize" title="Minimize" onClick={() => api.window("minimize")}>
+            <Caption kind="minimize" />
           </button>
-          <button aria-label="Maximize" onClick={() => api.window("toggleMaximize")}>
-            <Square size={12} />
+          <button
+            tabIndex={-1}
+            aria-label={maximized ? "Restore" : "Maximize"}
+            title={maximized ? "Restore" : "Maximize"}
+            onClick={() => api.window("toggleMaximize")}
+          >
+            <Caption kind={maximized ? "restore" : "maximize"} />
           </button>
-          <button className="close" aria-label="Close" onClick={() => api.window("close")}>
-            <X size={16} />
+          <button tabIndex={-1} className="close" aria-label="Close" title="Close" onClick={() => api.window("close")}>
+            <Caption kind="close" />
           </button>
         </div>
       )}

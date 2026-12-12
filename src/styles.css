@@ -298,6 +298,20 @@ select {
   flex: 1;
   align-self: stretch;
 }
+/* macOS draws the traffic lights over the bar's left end (trafficLightPosition
+   in tauri.macos.conf.json); in fullscreen they hide, and so does the gap. */
+.titlebar.mac {
+  padding-left: 90px;
+  padding-right: 10px;
+}
+.titlebar.mac.fullscreen {
+  padding-left: 14px;
+}
+/* An unfocused window steps back, the way the system title bar does. */
+.titlebar.inactive .brand,
+.titlebar.inactive .winctl button:not(:hover) {
+  opacity: 0.45;
+}
 .chip {
   display: inline-flex;
   align-items: center;
@@ -332,22 +346,31 @@ select {
   display: flex;
   align-self: stretch;
 }
+/* Windows 11 caption buttons: 46px wide, a 10px hairline glyph, a faint wash on
+   hover and the system red behind Close. */
 .winctl button {
   width: 46px;
   border: 0;
+  border-radius: 0;
   background: transparent;
   display: grid;
   place-items: center;
-  color: var(--text-2);
-  cursor: pointer;
-  transition: background 0.15s;
+  color: var(--text);
+  cursor: default;
 }
 .winctl button:hover {
   background: var(--hover);
 }
+.winctl button:active {
+  background: var(--line);
+}
 .winctl button.close:hover {
-  background: #e81123;
+  background: #c42b1c;
   color: #fff;
+}
+.winctl button.close:active {
+  background: rgba(196, 43, 28, 0.9);
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .sidebar {

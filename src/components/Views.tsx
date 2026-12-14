@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 import { appVersion, checkForUpdates } from "../lib/updater";
 import { bytes } from "../lib/format";
+import { trashName } from "../lib/platform";
 import type { DockerActionKind, DockerImage } from "../lib/types";
 import { useStore } from "../state";
 import { CopyButton } from "./Shell";
@@ -436,7 +437,7 @@ diskpart
 }
 
 export function SettingsView() {
-  const { settings, updateSettings, toast } = useStore();
+  const { settings, updateSettings, toast, setIntroOpen } = useStore();
   const [version, setVersion] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
 
@@ -509,14 +510,23 @@ export function SettingsView() {
         </div>
         <div className="settings-row">
           <div className="body">
-            Use Recycle Bin
+            Use {trashName}
             <small>Safer, but slow for huge folders like node_modules, and space is freed only when you empty the bin.</small>
           </div>
-          <Switch label="Use Recycle Bin" on={settings.toTrash} onChange={(v) => updateSettings({ toTrash: v })} />
+          <Switch label={`Use ${trashName}`} on={settings.toTrash} onChange={(v) => updateSettings({ toTrash: v })} />
         </div>
       </div>
       <h2 className="list-title">About</h2>
       <div className="list glass">
+        <div className="settings-row">
+          <div className="body">
+            Introduction
+            <small>The four steps gnom shows the first time it opens.</small>
+          </div>
+          <button className="btn sm" onClick={() => setIntroOpen(true)}>
+            Show again
+          </button>
+        </div>
         <div className="settings-row">
           <div className="body">
             gnom {version ?? ""}

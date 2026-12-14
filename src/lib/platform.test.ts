@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { platformOf } from "./platform";
+import { platformOf, trashNameOf } from "./platform";
 
 describe("platformOf", () => {
   it("reads WKWebView on macOS as mac", () => {
@@ -15,5 +15,12 @@ describe("platformOf", () => {
   it("falls back to drawn caption buttons anywhere else", () => {
     expect(platformOf("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15")).toBe("windows");
     expect(platformOf("")).toBe("windows");
+  });
+});
+
+describe("trashNameOf", () => {
+  it("uses each system's own name for the bin", () => {
+    expect(trashNameOf("mac")).toBe("Trash");
+    expect(trashNameOf("windows")).toBe("Recycle Bin");
   });
 });

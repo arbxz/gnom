@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api } from "./lib/api";
 import { ago, bytes, daysSince } from "./lib/format";
+import { shouldShowIntro } from "./lib/intro";
+import { trashName } from "./lib/platform";
 import { useSettings, type Settings } from "./lib/settings";
 import type { CleanProgress, DockerReport, Finding, ScanProgress, ScanResult, TreeNode } from "./lib/types";
 
@@ -33,6 +35,9 @@ interface Store {
   selectedFindings: Finding[];
   confirmOpen: boolean;
   setConfirmOpen: (v: boolean) => void;
+  /** The first-run steps are showing. */
+  introOpen: boolean;
+  setIntroOpen: (v: boolean) => void;
   cleaning: boolean;
   cleanProgress: CleanProgress | null;
   cleanSelected: () => Promise<void>;
@@ -78,6 +83,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState<ScanProgress | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [introOpen, setIntroOpen] = useState(false);
   const [cleaning, setCleaning] = useState(false);
   const [cleanProgress, setCleanProgress] = useState<CleanProgress | null>(null);
   const [docker, setDocker] = useState<DockerReport | null>(null);
@@ -97,13 +103,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (settings.roots.length === 0) api.defaultRoots().then((roots) => updateSettings({ roots }));
+    let saved = false;
     api
       .lastScan()
-      .then((r) => r && setResult(r))
+      .then((r) => {
+        if (r) {
+          saved = true;
+          setResult(r);
+        }
+      })
       .catch(() => {
         /* unreadable cache: start empty, the next scan rewrites it */
       })
-      .finally(() => setRestoring(false));
+      .finally(() => {
+        setRestoring(false);
+        if (shouldShowIntro(settings, saved)) setIntroOpen(true);
+        else if (!settings.introSeen) updateSettings({ introSeen: true });
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -186,7 +202,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         toast({
           kind: "ok",
           title: `Freed ${bytes(freed)}`,
-          body: `${ok.size} item${ok.size > 1 ? "s" : ""} ${settings.toTrash ? "moved to the Recycle Bin" : "deleted"}.`,
+          body: `${ok.size} item${ok.size > 1 ? "s" : ""} ${settings.toTrash ? `moved to the ${trashName}` : "deleted"}.`,
         });
       if (failed.length)
         toast({
@@ -224,6 +240,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     selectedFindings,
     confirmOpen,
     setConfirmOpen,
+    introOpen,
+    setIntroOpen,
     cleaning,
     cleanProgress,
     cleanSelected,

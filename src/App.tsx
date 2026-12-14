@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { ConfirmSheet, Sidebar, TitleBar, Toasts, Tray, Welcome } from "./components/Shell";
 import { DiskMap } from "./components/DiskMap";
+import { Intro } from "./components/Intro";
 import { Overview } from "./components/Overview";
 import { Projects } from "./components/Projects";
 import { Caches, Docker, LargeFiles, SettingsView } from "./components/Views";
@@ -55,6 +56,7 @@ function Frame() {
         <Tray />
       </main>
       <ConfirmSheet />
+      <Intro />
       <Toasts />
     </div>
   );

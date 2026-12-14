@@ -8,6 +8,8 @@ export interface Settings {
   toTrash: boolean;
   solid: boolean;
   theme: "system" | "light" | "dark";
+  /** The first-run steps were finished or skipped. */
+  introSeen: boolean;
 }
 
 const KEY = "gnom.settings.v1";
@@ -20,6 +22,7 @@ export const DEFAULT_SETTINGS: Settings = {
   toTrash: false,
   solid: false,
   theme: "system",
+  introSeen: false,
 };
 
 function load(): Settings {

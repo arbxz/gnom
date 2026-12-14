@@ -1144,6 +1144,117 @@ select {
   flex: 1;
 }
 
+/* ---------- First-run steps ---------- */
+.sheet.intro {
+  padding: 16px 22px 18px;
+  gap: 4px;
+}
+.intro-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+.intro-body {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-height: 260px;
+  padding: 8px 0;
+  overflow: auto;
+}
+.intro-body h2 {
+  margin: 4px 0 0;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  outline: 0;
+}
+.intro-body p {
+  margin: 0;
+  line-height: 1.5;
+}
+.intro-list,
+.intro-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.intro-list li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 13px;
+}
+.intro-list .dot {
+  flex: none;
+  transform: translateY(-1px);
+}
+.intro-points li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.intro-points svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--text-2);
+}
+.intro-body .roots {
+  justify-content: flex-start;
+  margin: 0;
+}
+.intro-add {
+  display: flex;
+  gap: 8px;
+}
+.intro-add .field {
+  flex: 1;
+  min-width: 0;
+}
+.intro-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+}
+.intro-switch > span {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.intro-switch small {
+  color: var(--text-2);
+  font-size: 12px;
+}
+.intro-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--separator);
+}
+.intro-foot .grow {
+  flex: 1;
+}
+.dots {
+  display: flex;
+  gap: 6px;
+}
+.dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--text-3);
+}
+.dots i.on {
+  background: var(--text);
+  border-color: var(--text);
+}
+
 .toasts {
   position: fixed;
   top: 54px;

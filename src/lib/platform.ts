@@ -10,3 +10,10 @@ export function platformOf(userAgent: string): Platform {
 }
 
 export const platform: Platform = platformOf(typeof navigator === "undefined" ? "" : navigator.userAgent);
+
+/** What the system calls the bin deleted files go to first. */
+export function trashNameOf(p: Platform): string {
+  return p === "mac" ? "Trash" : "Recycle Bin";
+}
+
+export const trashName = trashNameOf(platform);

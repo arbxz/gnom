@@ -74,6 +74,46 @@ fn mtime(md: &fs::Metadata) -> u64 {
     md.modified().ok().and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map(|d| d.as_secs()).unwrap_or(0)
 }
 
+/// Bytes a file really takes. Sparse VM disks claim far more than they use: OrbStack's and
+/// Docker Desktop's report nearly 1 TB whatever they hold.
+pub fn disk_size(md: &fs::Metadata) -> u64 {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        md.len().min(md.blocks() * 512)
+    }
+    #[cfg(not(unix))]
+    {
+        md.len()
+    }
+}
+
+/// Whether git tracks anything in this folder: then it is source, whatever its name. `dist` and
+/// `build` often hold committed icons or configs. If git can't answer, the files are still in
+/// history, so the folder is treated as untracked.
+fn has_tracked_files(dir: &Path) -> bool {
+    // Only ask inside a repo: on a Mac without developer tools, running git opens an install dialog.
+    if !dir.ancestors().skip(1).any(|a| a.join(".git").exists()) {
+        return false;
+    }
+    let out = crate::docker::cmd("git").arg("-C").arg(dir).args(["ls-files", "-z", "--", "."]).output();
+    out.is_ok_and(|o| o.status.success() && !o.stdout.is_empty())
+}
+
+/// The volume a folder lives on, where the platform says.
+fn device(md: &fs::Metadata) -> Option<u64> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        Some(md.dev())
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = md;
+        None
+    }
+}
+
 pub fn now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
@@ -111,7 +151,7 @@ pub fn size_tree(path: &Path, c: &Counters) -> Agg {
         if ft.is_dir() {
             subdirs.push(e.path());
         } else if let Ok(md) = e.metadata() {
-            let s = md.len();
+            let s = disk_size(&md);
             agg.size += s;
             agg.files += 1;
             agg.max_mtime = agg.max_mtime.max(mtime(&md));
@@ -164,7 +204,7 @@ fn walk(path: &Path, depth: usize, ctx: &Ctx, project: Option<&str>) -> Walked {
         if ft.is_dir() {
             subdirs.push((e.path(), fname));
         } else if let Ok(md) = e.metadata() {
-            let s = md.len();
+            let s = disk_size(&md);
             own_size += s;
             own_files += 1;
             let m = mtime(&md);
@@ -209,11 +249,17 @@ fn walk(path: &Path, depth: usize, ctx: &Ctx, project: Option<&str>) -> Walked {
     }
 
     let sib = Siblings { names: &names };
+    let here = fs::metadata(path).ok().as_ref().and_then(device);
     let children: Vec<Option<Walked>> = subdirs
         .par_iter()
         .map(|(p, n)| {
             let k = key(p);
             if ctx.exclude.contains(&k) {
+                return None;
+            }
+            // A mount is another disk or a view of one (~/OrbStack, network shares): add it as
+            // a root to scan it. On macOS this also means a scan of / stays off the data volume.
+            if here.is_some() && fs::symlink_metadata(p).ok().as_ref().and_then(device) != here {
                 return None;
             }
             if let Some(&size) = ctx.globals.get(&k) {
@@ -227,6 +273,7 @@ fn walk(path: &Path, depth: usize, ctx: &Ctx, project: Option<&str>) -> Walked {
                     (lower.contains("env") && p.join("pyvenv.cfg").is_file()).then(rules::venv_rule)
                 })
             };
+            let rule = rule.filter(|_| !has_tracked_files(p));
             if let Some(r) = rule {
                 let agg = size_tree(p, ctx.c);
                 if agg.size > 0 {
@@ -323,6 +370,22 @@ pub fn global_findings(c: &Counters) -> Vec<Finding> {
         .collect()
 }
 
+/// A scan saved by an older version may list places gnom now leaves alone. Their folders stay on
+/// the disk map, measured but no longer marked as junk.
+pub fn forget_off_limits(r: &mut ScanResult) {
+    fn unmark(nodes: &mut [Node]) {
+        for n in nodes {
+            if n.category != Some(Category::Global) && crate::guard::off_limits(Path::new(&n.path)) {
+                n.category = None;
+            }
+            unmark(&mut n.children);
+        }
+    }
+    r.findings.retain(|f| f.category == Category::Global || !crate::guard::off_limits(Path::new(&f.path)));
+    r.projects.retain(|p| !crate::guard::off_limits(Path::new(&p.path)));
+    unmark(&mut r.tree);
+}
+
 pub fn run(opts: &ScanOptions, c: &Counters) -> ScanResult {
     let started = Instant::now();
     c.set_phase("Measuring package caches");
@@ -377,6 +440,73 @@ pub fn run(opts: &ScanOptions, c: &Counters) -> ScanResult {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn saved_scans_forget_off_limits_places() {
+        let home = dirs::home_dir().unwrap();
+        let (app, mine) = (home.join(".vscode/extensions/x").to_string_lossy().into_owned(), home.join("code/app").to_string_lossy().into_owned());
+        let project = |path: &str| Project { path: path.into(), name: "x".into(), stacks: vec![], last_active: None, size: 1, has_git: true };
+        let node = |path: &str, category| Node { name: "x".into(), path: path.into(), size: 1, category, children: vec![] };
+        let finding = |path: &str, category| Finding {
+            path: path.into(), category, label: "x".into(), size: 1, files: 1, project: None, last_active: None,
+            regen: None, note: None, tags: vec![], top_files: vec![], command_id: None, command: None,
+        };
+        let mut r = ScanResult {
+            roots: vec![],
+            findings: vec![finding(&app, Category::Deps), finding(&app, Category::Global), finding(&mine, Category::Deps)],
+            projects: vec![project(&app), project(&mine)],
+            tree: vec![Node { children: vec![node(&app, Some(Category::Deps))], ..node(&mine, Some(Category::Deps)) }],
+            files: 0, bytes: 0, duration_ms: 0, finished_at: 0, cancelled: false,
+        };
+        forget_off_limits(&mut r);
+        assert_eq!(r.findings.len(), 2);
+        assert!(!r.findings.iter().any(|f| f.path == app && f.category != Category::Global));
+        assert_eq!(r.projects.len(), 1);
+        assert_eq!(r.projects[0].path, mine);
+        assert_eq!(r.tree[0].category, Some(Category::Deps));
+        assert_eq!(r.tree[0].children[0].category, None);
+    }
+
+    #[test]
+    fn tracked_build_folders_are_not_junk() {
+        // Not the temp folder: on Windows that is inside AppData, which the scanner skips.
+        let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("target").join(format!("gnom-tracked-{}", std::process::id()));
+        let git = |args: &[&str]| crate::docker::cmd("git").arg("-C").arg(&base).args(args).output().unwrap();
+        for dir in ["build", "dist", "node_modules/pkg"] {
+            fs::create_dir_all(base.join(dir)).unwrap();
+        }
+        fs::write(base.join("package.json"), "{}").unwrap();
+        fs::write(base.join("build/icon.png"), vec![0u8; 100]).unwrap();
+        fs::write(base.join("dist/app.js"), vec![0u8; 100]).unwrap();
+        fs::write(base.join("node_modules/pkg/index.js"), vec![0u8; 100]).unwrap();
+        fs::write(base.join(".gitignore"), "dist\nnode_modules\n").unwrap();
+        git(&["init", "-q"]);
+        git(&["add", "."]);
+
+        let c = Counters::default();
+        let r = run(&ScanOptions { roots: vec![base.to_string_lossy().into_owned()], exclude: vec![], large_file_mb: 100 }, &c);
+        let found: Vec<String> = r.findings.iter().filter(|f| f.category != Category::Global).map(|f| f.path.clone()).collect();
+        assert!(found.iter().any(|p| p.ends_with("dist")), "{found:?}");
+        assert!(found.iter().any(|p| p.ends_with("node_modules")), "{found:?}");
+        assert!(!found.iter().any(|p| p.contains("build")), "{found:?}");
+        fs::remove_dir_all(&base).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn sparse_files_count_what_they_use() {
+        let p = std::env::temp_dir().join(format!("gnom-sparse-{}", std::process::id()));
+        let f = fs::File::create(&p).unwrap();
+        f.set_len(1 << 32).unwrap();
+        let md = fs::metadata(&p).unwrap();
+        assert_eq!(md.len(), 1 << 32);
+        assert!(disk_size(&md) < 1 << 20);
+        fs::remove_file(&p).unwrap();
+        let small = std::env::temp_dir().join(format!("gnom-small-{}", std::process::id()));
+        fs::write(&small, b"hello").unwrap();
+        assert_eq!(disk_size(&fs::metadata(&small).unwrap()), 5);
+        fs::remove_file(&small).unwrap();
+    }
 
     /// `GNOM_ROOT=C:\code cargo test --lib real_scan -- --ignored --nocapture`
     #[test]

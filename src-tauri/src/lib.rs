@@ -50,7 +50,8 @@ fn allow_findings(state: &AppState, result: &ScanResult) {
 #[tauri::command]
 fn load_last_scan(app: AppHandle, state: State<'_, AppState>) -> Option<ScanResult> {
     let bytes = std::fs::read(cache_file(&app)?).ok()?;
-    let result: ScanResult = serde_json::from_slice(&bytes).ok()?;
+    let mut result: ScanResult = serde_json::from_slice(&bytes).ok()?;
+    scan::forget_off_limits(&mut result);
     allow_findings(&state, &result);
     Some(result)
 }

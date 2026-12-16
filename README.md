@@ -34,8 +34,9 @@ To uninstall, use **Windows Settings → Apps → gnom**.
   - container engines and their data: Docker Desktop, OrbStack, Rancher Desktop, Podman, minikube, Lima;
   - every WSL distro folder and any `.vhd`/`.vhdx` disk;
   - virtual machines: Hyper-V, VirtualBox, VMware;
-  - installed programs, under Program Files and `%LOCALAPPDATA%\Programs`.
-- Folders inside AppData and ProgramData belong to installed apps, so gnom reports no junk there. Package caches are the exception: they are found by their known locations.
+  - installed programs, under Program Files and `%LOCALAPPDATA%\Programs`;
+  - on macOS: `/Applications`, `/Library`, `/System`, `/usr`, `/opt`, `~/Applications`, `~/OrbStack`, app containers in `~/Library`, the iOS simulators, and Parallels and VMware Fusion VMs.
+- Folders inside AppData and ProgramData (and `~/Library` on macOS) belong to installed apps, so gnom reports no junk there. The same goes for hidden folders in your home folder, such as `~/.vscode` or `~/.nvm`, which belong to tools. Package caches are the exception: they are found by their known locations.
 - Container changes go through the engine's own CLI, and you confirm each one first. The engine itself refuses to remove anything still in use.
 - If a delete fails, files probably changed since the scan: rescan and try again.
 

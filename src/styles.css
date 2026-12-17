@@ -84,6 +84,34 @@
   --c-none: var(--bg);
 }
 
+/* The disk map fills its blocks solid: hatches break up at small sizes. Five
+   steps of gnom's blue, told apart by lightness (relative luminance about
+   0.01, 0.07, 0.16, 0.44, 0.72), heavy files at the logo blue itself.
+   Dark mode runs the ramp the other way, so the strongest step stays brightest. */
+:root {
+  --m-deps: #0b1a3d;
+  --m-global: #23468f;
+  --m-large: #0062fe;
+  --m-build: #8db2f5;
+  --m-cache: #cfdefa;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --m-deps: #e1ebff;
+    --m-global: #a9c6ff;
+    --m-large: #4d8dff;
+    --m-build: #2c5bb5;
+    --m-cache: #1c3566;
+  }
+}
+:root[data-theme="dark"] {
+  --m-deps: #e1ebff;
+  --m-global: #a9c6ff;
+  --m-large: #4d8dff;
+  --m-build: #2c5bb5;
+  --m-cache: #1c3566;
+}
+
 * {
   box-sizing: border-box;
 }

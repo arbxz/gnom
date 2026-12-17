@@ -11,7 +11,7 @@ export function Logo({ size = 22 }: { size?: number }) {
   return <img className="logo" src="/gnom.png" width={size} height={size} alt="" aria-hidden="true" />;
 }
 
-/** Outlined icon tile; a category passes its pastel as the outline colour. */
+/** Outlined square icon tile; `color` overrides its outline. */
 export function AppIcon({ icon: Icon, color, size = 26 }: { icon: LucideIcon; color?: string; size?: number }) {
   return (
     <span className="app-icon" style={{ ["--icon-line" as string]: color, width: size, height: size }}>
@@ -121,7 +121,7 @@ export function FindingRow({ f, base, showProject }: { f: Finding; base?: string
     <div className="row-group">
       <div className="row clickable" onClick={() => toggle(f.path)}>
         <Check checked={selected.has(f.path)} onChange={() => toggle(f.path)} label={`Select ${f.path}`} />
-        <span className="dot" style={{ background: meta.color }} aria-hidden="true" />
+        <span className="dot" style={{ background: meta.fill }} aria-hidden="true" />
         <div className="body">
           <div className="title">
             <span className="truncate">{f.label}</span>

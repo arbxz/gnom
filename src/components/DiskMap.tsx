@@ -48,12 +48,12 @@ function junkUnder(n: TreeNode, acc: Record<Category, number>) {
 
 function tileBackground(c: Cell, frame: boolean): string | undefined {
   if (frame) return undefined;
-  if (c.category) return CATEGORY[c.category].color;
+  if (c.category) return CATEGORY[c.category].fill;
   if (!c.junk) return undefined;
   // Fill from the bottom with the junk share, so deep target/ and node_modules still show.
   const pct = Math.min(100, (c.junk.size / Math.max(1, c.size)) * 100);
-  const color = CATEGORY[c.junk.category].color;
-  return `linear-gradient(to top, ${color} ${pct}%, var(--c-none) ${pct}%)`;
+  // A paper mask over the top of the category's hatch.
+  return `linear-gradient(to top, transparent ${pct}%, var(--c-none) ${pct}%), ${CATEGORY[c.junk.category].fill}`;
 }
 
 export function DiskMap() {
@@ -93,7 +93,7 @@ export function DiskMap() {
     return (
       <>
         <PageHead title="Disk map" />
-        <div className="glass list">
+        <div className="list">
           <Empty icon={LayoutGrid} title="Nothing mapped yet">
             Run a scan first.
           </Empty>
@@ -132,9 +132,9 @@ export function DiskMap() {
 
   return (
     <>
-      <PageHead title="Disk map" sub="Area is size. Coloured blocks are dev junk; grey is everything else. Click a folder to zoom in." />
+      <PageHead title="Disk map" sub="Area is size. Hatched blocks are dev junk; plain paper is everything else. Click a folder to zoom in." />
       <div className="map-layout">
-        <div className="map-frame glass">
+        <div className="map-frame">
           <nav className="crumbs" aria-label="Map location">
             {crumbs.map((c, i) => (
               <span key={c.path || "root"} style={{ display: "inline-flex", alignItems: "center" }}>
@@ -163,7 +163,7 @@ export function DiskMap() {
               if (w < 2 || h < 2) return null;
               const frame = !!d.children;
               const zoomable = !!c.node && c.node.children.length > 0 && !c.category;
-              // Mostly-junk tiles take the category ink so their label stays readable on the colour.
+              // Mostly-junk tiles are marked as junk (a firmer outline); every label sits on paper.
               const inked = !!c.category || (!!c.junk && c.junk.size / Math.max(1, c.size) >= 0.5);
               const cls = c.node === null ? "rest" : frame ? "frame" : `leaf${inked ? " cat" : ""}`;
               return (
@@ -196,14 +196,14 @@ export function DiskMap() {
           </div>
         </div>
         <aside className="map-side">
-          <section className="card glass">
+          <section className="card">
             <h3>In this folder</h3>
             <p className="sub">
               {bytes(totalJunk)} of {bytes(focus.size)} is dev junk ({((totalJunk / Math.max(1, focus.size)) * 100).toFixed(0)}%)
             </p>
             {CATEGORIES.filter((c) => c !== "large").map((c) => (
               <div key={c} style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 0" }}>
-                <span className="dot" style={{ background: CATEGORY[c].color }} />
+                <span className="dot" style={{ background: CATEGORY[c].fill }} />
                 <span style={{ flex: 1 }}>{CATEGORY[c].label}</span>
                 <b className="num">{bytes(junk[c])}</b>
               </div>
@@ -224,12 +224,12 @@ export function DiskMap() {
               </button>
             </div>
           </section>
-          <section className="list glass" aria-label="Largest items here">
+          <section className="list" aria-label="Largest items here">
             {focus.children.slice(0, 12).map((c) => {
               const zoomable = c.children.length > 0 && !c.category;
               return (
                 <div key={c.path} className={`row${zoomable ? " clickable" : ""}`} style={{ minHeight: 42 }} onClick={() => zoomable && zoom(c)}>
-                  <span className="dot" style={{ background: c.category ? CATEGORY[c.category].color : "var(--c-none)" }} />
+                  <span className="dot" style={{ background: c.category ? CATEGORY[c.category].fill : "var(--c-none)" }} />
                   <div className="body">
                     <div className="title truncate">{c.name}</div>
                   </div>
@@ -244,19 +244,19 @@ export function DiskMap() {
         </aside>
       </div>
       {tip && (
-        <div className="tm-tip glass" style={{ left: Math.min(tip.x + 14, window.innerWidth - 370), top: tip.y + 14 }}>
+        <div className="tm-tip" style={{ left: Math.min(tip.x + 14, window.innerWidth - 370), top: tip.y + 14 }}>
           <b>{tip.d.data.name}</b>
           <div className="num">
             {bytes(tip.d.data.size)} · {((tip.d.data.size / Math.max(1, focus.size)) * 100).toFixed(1)}% of {focus.name}
           </div>
           {tip.d.data.category && (
             <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 600 }}>
-              <span className="dot" style={{ background: CATEGORY[tip.d.data.category].color }} /> {CATEGORY[tip.d.data.category].label}
+              <span className="dot" style={{ background: CATEGORY[tip.d.data.category].fill }} /> {CATEGORY[tip.d.data.category].label}
             </div>
           )}
           {tip.d.data.junk && (
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <span className="dot" style={{ background: CATEGORY[tip.d.data.junk.category].color }} /> {bytes(tip.d.data.junk.size)} of dev junk inside
+              <span className="dot" style={{ background: CATEGORY[tip.d.data.junk.category].fill }} /> {bytes(tip.d.data.junk.size)} of dev junk inside
             </div>
           )}
           {tip.d.data.node && <div className="mono muted truncate">{tip.d.data.node.path}</div>}

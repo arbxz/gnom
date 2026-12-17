@@ -28,7 +28,7 @@ export function Caches() {
       {withCmd.length > 0 && (
         <>
           <h2 className="list-title">Gentle clean · official commands</h2>
-          <div className="list glass">
+          <div className="list">
             {withCmd.map((f) => (
               <div key={f.path} className="row">
                 <Play size={16} className="muted" />
@@ -48,7 +48,7 @@ export function Caches() {
       <h2 className="list-title">
         <SelectAll paths={items.map((i) => i.path)} label="Select all caches" /> Delete cache folders
       </h2>
-      <div className="list glass">
+      <div className="list">
         {items.length === 0 ? (
           <Empty icon={Database} title="No package caches found" />
         ) : (
@@ -73,7 +73,7 @@ export function LargeFiles() {
           <Segmented label="File type" value={reason} onChange={setReason} options={[{ value: "all", label: "All" }, ...reasons.map((r) => ({ value: r, label: r }))]} />
         </div>
       )}
-      <div className="list glass">
+      <div className="list">
         {shown.length === 0 ? (
           <Empty icon={FileWarning} title="No heavy files">
             Nothing over {settings.largeFileMb} MB inside your projects.
@@ -171,7 +171,7 @@ export function Docker() {
     return (
       <>
         {head}
-        <div className="glass list">
+        <div className="list">
           <Empty
             icon={Container}
             title={dockerLoading ? "Looking for a container engine…" : docker?.installed ? `${docker.engine ?? "The engine"} isn't running` : "No container engine found"}
@@ -238,7 +238,7 @@ export function Docker() {
       {head}
       <div className="grid tiles">
         {docker.df.map((r) => (
-          <div key={r.kind} className="tile glass" style={{ cursor: "default" }}>
+          <div key={r.kind} className="tile" style={{ cursor: "default" }}>
             <div className="caption">{r.kind}</div>
             <div className="value">{bytes(r.size)}</div>
             <div className="caption">
@@ -261,7 +261,7 @@ export function Docker() {
           </button>
         )}
       </h2>
-      <div className="list glass">
+      <div className="list">
         {docker.images.length === 0 && <Empty icon={Container} title="No images" />}
         {docker.images.map((i) => (
           <ImageRow key={i.id} i={i} checked={selImg.has(i.id)} onToggle={() => toggleImg(i.id)} />
@@ -278,13 +278,13 @@ export function Docker() {
               </button>
             )}
           </h2>
-          <div className="list glass">
+          <div className="list">
             {docker.containers.map((c) => {
               const removable = STOPPED.has(c.state);
               return (
                 <div key={c.id} className={`row${removable ? " clickable" : ""}`} onClick={removable ? () => toggleCon(c.id) : undefined}>
                   {removable ? <Check checked={selCon.has(c.id)} onChange={() => toggleCon(c.id)} label={`Select ${c.name}`} /> : <span style={{ width: 22 }} />}
-                  <span className="dot" style={{ borderRadius: "50%", background: c.state === "running" ? "var(--ok-line)" : "var(--text-3)" }} />
+                  <span className="dot" style={{ background: c.state === "running" ? "var(--ok)" : "var(--text-3)" }} />
                   <div className="body">
                     <div className="title">
                       <span className="truncate">{c.name}</span>
@@ -311,7 +311,7 @@ export function Docker() {
               </button>
             )}
           </h2>
-          <div className="list glass">
+          <div className="list">
             {volumes.map((v) => (
               <div key={v.name} className={`row${v.inUse ? "" : " clickable"}`} onClick={v.inUse ? undefined : () => toggleVol(v.name)}>
                 {v.inUse ? <span style={{ width: 22 }} /> : <Check checked={selVol.has(v.name)} onChange={() => toggleVol(v.name)} label={`Select volume ${v.name}`} />}
@@ -339,7 +339,7 @@ export function Docker() {
 function DockerSheet({ p, busy, onCancel, onConfirm }: { p: Pending; busy: boolean; onCancel: () => void; onConfirm: () => void }) {
   return (
     <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && !busy && onCancel()}>
-      <div className="sheet glass" role="dialog" aria-modal="true" aria-labelledby="docker-sheet-title" onKeyDown={(e) => e.key === "Escape" && !busy && onCancel()}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="docker-sheet-title" onKeyDown={(e) => e.key === "Escape" && !busy && onCancel()}>
         <header>
           <h2 id="docker-sheet-title">{p.title}</h2>
           <p className="secondary" style={{ margin: "4px 0 0" }}>
@@ -349,7 +349,7 @@ function DockerSheet({ p, busy, onCancel, onConfirm }: { p: Pending; busy: boole
         <div className="sheet-body">
           {p.warn && (
             <div className="sub-row" style={{ margin: "8px 0", gap: 8 }}>
-              <AlertTriangle size={16} color="var(--warn-line)" style={{ flexShrink: 0 }} />
+              <AlertTriangle size={16} color="var(--warn)" style={{ flexShrink: 0 }} />
               <span>{p.warn}</span>
             </div>
           )}
@@ -407,7 +407,7 @@ function VirtualDisks() {
         <h2 className="list-title">
           <HardDrive size={14} /> Virtual disks
         </h2>
-        <div className="card glass">
+        <div className="card">
           <p className="sub" style={{ marginBottom: 8 }}>
             Your container engine keeps its data in a sparse disk image, shown here at the space it really uses. gnom never deletes these. Space freed by pruning goes back to macOS by itself, sometimes after a few minutes.
           </p>
@@ -431,7 +431,7 @@ function VirtualDisks() {
       <h2 className="list-title">
         <HardDrive size={14} /> WSL virtual disks
       </h2>
-      <div className="card glass">
+      <div className="card">
         <p className="sub" style={{ marginBottom: 8 }}>
           Docker Desktop, Rancher Desktop, Podman and every WSL distro store their data in .vhdx files that grow but <b>never shrink on their own</b>. gnom never deletes them. After pruning, compact one to give the space back to Windows.
         </p>
@@ -515,11 +515,11 @@ export function SettingsView() {
     <>
       <PageHead title="Settings" sub="Saved on this machine." />
       <h2 className="list-title">Scan locations</h2>
-      <div className="list glass">{pathList("roots", root, setRoot, "Folder to scan, e.g. D:\\dev")}</div>
+      <div className="list">{pathList("roots", root, setRoot, "Folder to scan, e.g. D:\\dev")}</div>
       <h2 className="list-title">Never scan</h2>
-      <div className="list glass">{pathList("exclude", ex, setEx, "Folder to skip entirely")}</div>
+      <div className="list">{pathList("exclude", ex, setEx, "Folder to skip entirely")}</div>
       <h2 className="list-title">Rules</h2>
-      <div className="list glass">
+      <div className="list">
         <div className="settings-row">
           <div className="body">
             Stale after
@@ -543,7 +543,7 @@ export function SettingsView() {
         </div>
       </div>
       <h2 className="list-title">About</h2>
-      <div className="list glass">
+      <div className="list">
         <div className="settings-row">
           <div className="body">
             Introduction
@@ -565,7 +565,7 @@ export function SettingsView() {
         </div>
       </div>
       <h2 className="list-title">Appearance</h2>
-      <div className="list glass">
+      <div className="list">
         <div className="settings-row">
           <div className="body">Theme</div>
           <Segmented
@@ -578,13 +578,6 @@ export function SettingsView() {
               { value: "dark", label: "Dark" },
             ]}
           />
-        </div>
-        <div className="settings-row">
-          <div className="body">
-            Reduce transparency
-            <small>Solid panels instead of blurred glass. Faster on machines without a GPU.</small>
-          </div>
-          <Switch label="Reduce transparency" on={settings.solid} onChange={(v) => updateSettings({ solid: v })} />
         </div>
       </div>
     </>

@@ -67,7 +67,7 @@ export function Intro() {
 
   return (
     <div className="scrim">
-      <div ref={sheet} className="sheet glass intro" role="dialog" aria-modal="true" aria-labelledby="intro-title" onKeyDown={onKeyDown}>
+      <div ref={sheet} className="sheet intro" role="dialog" aria-modal="true" aria-labelledby="intro-title" onKeyDown={onKeyDown}>
         <div className="intro-top">
           <span className="secondary">
             {step + 1} of {INTRO_STEPS}
@@ -88,7 +88,7 @@ export function Intro() {
               <ul className="intro-list">
                 {CATEGORIES.map((c) => (
                   <li key={c}>
-                    <span className="dot" style={{ background: CATEGORY[c].color }} />
+                    <span className="dot" style={{ background: CATEGORY[c].fill }} />
                     <span>
                       <b>{CATEGORY[c].label}</b> <span className="secondary">{CATEGORY[c].hint}</span>
                     </span>
@@ -166,7 +166,7 @@ export function Intro() {
                 Ready when you are
               </h2>
               <p>The first scan can take a minute or two on a big folder. Results stay until the next scan, so gnom opens straight to them.</p>
-              {noRoots && <p style={{ color: "var(--warn-text)" }}>Add a folder to scan first, in step 2.</p>}
+              {noRoots && <p style={{ color: "var(--warn)" }}>Add a folder to scan first, in step 2.</p>}
               <p className="secondary">This introduction is in Settings, under About, if you want it again.</p>
             </>
           )}

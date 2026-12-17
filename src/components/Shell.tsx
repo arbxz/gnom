@@ -71,7 +71,7 @@ function useWindowState(): WindowState {
 export function TitleBar() {
   const { scanning, startScan, result } = useStore();
   const { maximized, fullscreen, focused } = useWindowState();
-  const classes = ["titlebar", "glass", platform, fullscreen && "fullscreen", !focused && "inactive"].filter(Boolean).join(" ");
+  const classes = ["titlebar", platform, fullscreen && "fullscreen", !focused && "inactive"].filter(Boolean).join(" ");
   return (
     <div className={classes} data-tauri-drag-region="deep">
       <div className="brand">
@@ -129,7 +129,7 @@ export function Sidebar() {
       }
     : {};
   return (
-    <nav className="sidebar glass" aria-label="Sections">
+    <nav className="sidebar" aria-label="Sections">
       <h6>Library</h6>
       {NAV.map((n) => (
         <button key={n.id} className="nav-item" aria-current={view === n.id ? "page" : undefined} onClick={() => setView(n.id)}>
@@ -147,7 +147,7 @@ export function Sidebar() {
           <div className="bar">
             {CATEGORIES.map((c) => {
               const s = sum(f.filter((x) => x.category === c));
-              return s ? <span key={c} style={{ width: `${(s / result.bytes) * 100}%`, background: CATEGORY[c].color }} /> : null;
+              return s ? <span key={c} style={{ width: `${(s / result.bytes) * 100}%`, background: CATEGORY[c].fill }} /> : null;
             })}
           </div>
           <div className="muted" style={{ marginTop: 6 }}>
@@ -174,7 +174,7 @@ export function Welcome() {
   if (scanning) {
     return (
       <div className="welcome">
-        <div className="welcome-card glass" aria-live="polite">
+        <div className="welcome-card" aria-live="polite">
           <div className="ring" aria-hidden="true" />
           <h1>Sweeping…</h1>
           <p className="phase">{progress?.phase || "Starting"}</p>
@@ -204,7 +204,7 @@ export function Welcome() {
   }
   return (
     <div className="welcome">
-      <div className="welcome-card glass">
+      <div className="welcome-card">
         <Logo size={64} />
         <h1>Find the gigabytes your builds left behind</h1>
         <p>
@@ -238,7 +238,7 @@ export function Welcome() {
         <div className="finds">
           {CATEGORIES.map((c) => (
             <span key={c} className="chip">
-              <span className="dot" style={{ background: CATEGORY[c].color, width: 8, height: 8 }} /> {CATEGORY[c].label}
+              <span className="dot" style={{ background: CATEGORY[c].fill, width: 8, height: 8 }} /> {CATEGORY[c].label}
             </span>
           ))}
         </div>
@@ -251,7 +251,7 @@ export function Tray() {
   const { selectedFindings, clearSelection, setConfirmOpen } = useStore();
   if (!selectedFindings.length) return null;
   return (
-    <div className="tray glass" role="region" aria-label="Selection">
+    <div className="tray" role="region" aria-label="Selection">
       <span>
         <span className="total">{bytes(sum(selectedFindings))}</span> <span className="secondary">· {selectedFindings.length} selected</span>
       </span>
@@ -275,7 +275,7 @@ export function ConfirmSheet() {
   const active = selectedFindings.filter((f) => f.category !== "global" && f.category !== "large" && !isStale(f.lastActive));
   return (
     <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && !cleaning && setConfirmOpen(false)}>
-      <div className="sheet glass" role="dialog" aria-modal="true" aria-labelledby="sheet-title" onKeyDown={(e) => e.key === "Escape" && setConfirmOpen(false)}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" onKeyDown={(e) => e.key === "Escape" && setConfirmOpen(false)}>
         <header>
           <h2 id="sheet-title">Clean {bytes(total)}?</h2>
           <p className="secondary" style={{ margin: "4px 0 0" }}>
@@ -286,7 +286,7 @@ export function ConfirmSheet() {
         <div className="sheet-body">
           {oldScan && (
             <div className="sub-row" style={{ margin: "8px 0", gap: 8 }}>
-              <Info size={16} color="var(--warn-line)" />
+              <Info size={16} color="var(--warn)" />
               <span>
                 These results are from {ago(result!.finishedAt)}. If you have built, installed or deleted things since, rescan first: anything that changed may fail to delete.
               </span>
@@ -294,7 +294,7 @@ export function ConfirmSheet() {
           )}
           {heavy.length > 0 && (
             <div className="sub-row" style={{ margin: "8px 0", gap: 8 }}>
-              <AlertTriangle size={16} color="var(--warn-line)" />
+              <AlertTriangle size={16} color="var(--warn)" />
               <span>
                 {heavy.length} heavy file{heavy.length > 1 ? "s are" : " is"} not regenerable — make sure you don't need {heavy.length > 1 ? "them" : "it"}.
               </span>
@@ -311,7 +311,7 @@ export function ConfirmSheet() {
             if (!items.length) return null;
             return (
               <div key={c} className="row" style={{ minHeight: 44 }}>
-                <span className="dot" style={{ background: CATEGORY[c].color }} />
+                <span className="dot" style={{ background: CATEGORY[c].fill }} />
                 <div className="body">
                   <div className="title">{CATEGORY[c].label}</div>
                   <div className="subtitle">{items.length} item{items.length > 1 ? "s" : ""}</div>
@@ -343,7 +343,7 @@ function CleanProgressSheet({ p, toTrash }: { p: CleanProgress; toTrash: boolean
   const pct = Math.min(100, (p.freed / Math.max(1, p.total)) * 100);
   return (
     <div className="scrim">
-      <div className="sheet glass" role="dialog" aria-modal="true" aria-labelledby="progress-title">
+      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="progress-title">
         <header>
           <h2 id="progress-title">{toTrash ? `Moving to ${trashName}…` : "Deleting…"}</h2>
           <p className="secondary" style={{ margin: "4px 0 0" }}>
@@ -374,8 +374,8 @@ export function Toasts() {
   return (
     <div className="toasts" aria-live="polite">
       {toasts.map((t) => (
-        <div key={t.id} className="toast glass" role={t.kind === "error" ? "alert" : "status"}>
-          {t.kind === "ok" ? <CheckCircle2 size={20} color="var(--ok-line)" /> : t.kind === "error" ? <AlertTriangle size={20} color="var(--danger-line)" /> : <Info size={20} color="var(--text)" />}
+        <div key={t.id} className="toast" role={t.kind === "error" ? "alert" : "status"}>
+          {t.kind === "ok" ? <CheckCircle2 size={20} color="var(--ok)" /> : t.kind === "error" ? <AlertTriangle size={20} color="var(--danger)" /> : <Info size={20} color="var(--text)" />}
           <div className="body">
             <b>{t.title}</b>
             {t.body && <p>{t.body}</p>}

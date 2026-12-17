@@ -6,7 +6,6 @@ export interface Settings {
   staleDays: number;
   largeFileMb: number;
   toTrash: boolean;
-  solid: boolean;
   theme: "system" | "light" | "dark";
   /** The first-run steps were finished or skipped. */
   introSeen: boolean;
@@ -20,7 +19,6 @@ export const DEFAULT_SETTINGS: Settings = {
   staleDays: 30,
   largeFileMb: 200,
   toTrash: false,
-  solid: false,
   theme: "system",
   introSeen: false,
 };
@@ -46,7 +44,6 @@ export function useSettings() {
     const root = document.documentElement;
     if (settings.theme === "system") root.removeAttribute("data-theme");
     else root.setAttribute("data-theme", settings.theme);
-    root.toggleAttribute("data-solid", settings.solid);
   }, [settings]);
   const update = (patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch }));
   return [settings, update] as const;

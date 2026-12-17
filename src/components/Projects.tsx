@@ -62,13 +62,13 @@ export function Projects() {
         />
       </div>
       {shown.length === 0 ? (
-        <div className="glass list">
+        <div className="list">
           <Empty icon={FolderGit2} title="No matching projects">
             Try another filter.
           </Empty>
         </div>
       ) : (
-        <div className="list glass">
+        <div className="list">
           {shown.map(({ p, items }) => (
             <ProjectRow key={p.path} p={p} items={items} />
           ))}
@@ -89,7 +89,7 @@ function ProjectRow({ p, items }: { p: Project; items: Finding[] }) {
     <div className="row-group">
       <div className="row clickable" onClick={() => setOpen(!open)} aria-expanded={open}>
         {regen.length ? <SelectAll paths={regen} label={`Select regenerable junk in ${p.name}`} /> : <span style={{ width: 22 }} />}
-        <Folder size={20} color={stale ? "var(--warn-line)" : "var(--text)"} aria-hidden="true" />
+        <Folder size={20} color={stale ? "var(--warn)" : "var(--text)"} aria-hidden="true" />
         <div className="body">
           <div className="title">
             <span className="truncate">{p.name}</span>
@@ -105,7 +105,7 @@ function ProjectRow({ p, items }: { p: Project; items: Finding[] }) {
           <div className="bar">
             {CATEGORIES.map((c) => {
               const s = sum(items.filter((i) => i.category === c));
-              return s ? <span key={c} style={{ width: `${(s / Math.max(p.size, junk)) * 100}%`, background: CATEGORY[c].color }} /> : null;
+              return s ? <span key={c} style={{ width: `${(s / Math.max(p.size, junk)) * 100}%`, background: CATEGORY[c].fill }} /> : null;
             })}
           </div>
         </div>

@@ -25,7 +25,7 @@ export function Overview() {
 
   return (
     <>
-      <section className="hero glass" aria-label="Reclaimable space">
+      <section className="hero" aria-label="Reclaimable space">
         <div>
           <div className="kicker">
             <Sparkles size={15} color="var(--text)" /> Reclaimable dev junk
@@ -49,13 +49,13 @@ export function Overview() {
         <div className="bar thick" role="img" aria-label="Reclaimable space by category">
           {byCat.map(({ c, items }) => {
             const s = sum(items);
-            return s ? <span key={c} title={`${CATEGORY[c].label}: ${bytes(s)}`} style={{ width: `${(s / total) * 100}%`, background: CATEGORY[c].color }} /> : null;
+            return s ? <span key={c} title={`${CATEGORY[c].label}: ${bytes(s)}`} style={{ width: `${(s / total) * 100}%`, background: CATEGORY[c].fill }} /> : null;
           })}
         </div>
         <div className="legend">
           {byCat.map(({ c, items }) => (
             <span key={c}>
-              <span className="dot" style={{ background: CATEGORY[c].color }} />
+              <span className="dot" style={{ background: CATEGORY[c].fill }} />
               {CATEGORY[c].label} <b className="num">{bytes(sum(items))}</b>
             </span>
           ))}
@@ -66,8 +66,8 @@ export function Overview() {
         {byCat.map(({ c, items }) => {
           const m = CATEGORY[c];
           return (
-            <button key={c} className="tile glass" onClick={() => setView(TARGET[c])}>
-              <AppIcon icon={m.icon} color={m.color} size={30} />
+            <button key={c} className="tile" onClick={() => setView(TARGET[c])}>
+              <AppIcon icon={m.icon} size={30} />
               <div>
                 <div className="value">{bytes(sum(items))}</div>
                 <div style={{ fontWeight: 600 }}>{m.label}</div>
@@ -77,7 +77,7 @@ export function Overview() {
           );
         })}
         {docker?.running && (
-          <button className="tile glass" onClick={() => setView("docker")}>
+          <button className="tile" onClick={() => setView("docker")}>
             <AppIcon icon={Container} size={30} />
             <div>
               <div className="value">{bytes(dockerReclaim)}</div>
@@ -93,7 +93,7 @@ export function Overview() {
           <h2 className="list-title">
             <Flame size={14} /> Biggest offenders
           </h2>
-          <div className="list glass">
+          <div className="list">
             {f.slice(0, 8).map((x) => (
               <FindingRow key={x.path} f={x} showProject />
             ))}
@@ -103,11 +103,11 @@ export function Overview() {
           <h2 className="list-title">
             <Clock size={14} /> Untouched for {settings.staleDays}+ days
           </h2>
-          <div className="list glass">
+          <div className="list">
             {projectsJunk.length === 0 && <div className="row secondary">No stale projects with build junk. Nice.</div>}
             {projectsJunk.map(({ p, items }) => (
               <div key={p.path} className="row clickable" onClick={() => setMany(items.map((i) => i.path), true)} title="Select this project's regenerable junk">
-                <span className="dot" style={{ background: "var(--warn-line)", borderRadius: "50%" }} />
+                <span className="dot" style={{ background: "var(--warn)" }} />
                 <div className="body">
                   <div className="title truncate">{p.name}</div>
                   <div className="subtitle truncate">

@@ -246,3 +246,30 @@ pub fn run() {
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
+
+#[cfg(test)]
+mod tests {
+    // NSIS stretches or refuses an image of the wrong size or format, and only
+    // on the Windows runner, so check them here. Re-render them with
+    // installer/render.mjs.
+    #[test]
+    fn installer_images_exist_at_the_sizes_the_installer_wants() {
+        let conf: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let nsis = &conf["bundle"]["windows"]["nsis"];
+        let size = |key: &str| -> (u32, u32) {
+            let path = nsis[key].as_str().unwrap_or_else(|| panic!("nsis.{key} is not set"));
+            let bytes = std::fs::read(root.join(path)).unwrap_or_else(|e| panic!("nsis.{key}: {e}"));
+            assert!(bytes.starts_with(b"BM"), "nsis.{key} is not a BMP");
+            assert_eq!(u16::from_le_bytes([bytes[28], bytes[29]]), 24, "nsis.{key} is not a 24-bit BMP");
+            let at = |i: usize| u32::from_le_bytes(bytes[i..i + 4].try_into().unwrap());
+            (at(18), at(22))
+        };
+        assert_eq!(size("headerImage"), (150, 57));
+        assert_eq!(size("uninstallerHeaderImage"), (150, 57));
+        assert_eq!(size("sidebarImage"), (164, 314));
+        for key in ["installerIcon", "uninstallerIcon"] {
+            assert!(root.join(nsis[key].as_str().unwrap()).is_file(), "nsis.{key} is missing");
+        }
+    }
+}

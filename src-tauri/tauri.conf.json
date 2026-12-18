@@ -40,6 +40,15 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "headerImage": "../installer/images/nsis-header.bmp",
+        "uninstallerHeaderImage": "../installer/images/nsis-header.bmp",
+        "sidebarImage": "../installer/images/nsis-sidebar.bmp"
+      }
+    },
     "createUpdaterArtifacts": true
   },
   "plugins": {

@@ -1,19 +1,22 @@
+mod assistants;
 mod clean;
 mod deps;
 mod docker;
 mod guard;
+mod mcp;
 mod model;
 mod rules;
 mod scan;
+mod store;
 
-use model::{Finding, ScanOptions, ScanResult};
+use model::{Finding, ScanOptions, ScanResult, ScanSettings};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
-use tauri::{AppHandle, Emitter, Manager, State};
+use tauri::{AppHandle, Emitter, State};
 
 #[derive(Default)]
 struct AppState {
@@ -24,22 +27,6 @@ struct AppState {
     scanning: AtomicBool,
 }
 
-/// The last scan lives on disk so the app reopens on real results instead of an empty screen.
-fn cache_file(app: &AppHandle) -> Option<PathBuf> {
-    app.path().app_data_dir().ok().map(|d| d.join("last-scan.json"))
-}
-
-fn write_cache(app: &AppHandle, result: &ScanResult) -> Result<(), String> {
-    let path = cache_file(app).ok_or("No app data folder")?;
-    if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-    }
-    // Write then rename, so a crash mid-write never leaves a half file behind.
-    let tmp = path.with_extension("json.tmp");
-    std::fs::write(&tmp, serde_json::to_vec(result).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
-    std::fs::rename(&tmp, &path).map_err(|e| e.to_string())
-}
-
 fn allow_findings(state: &AppState, result: &ScanResult) {
     let mut allowed = state.allowed.lock().unwrap();
     allowed.clear();
@@ -48,18 +35,35 @@ fn allow_findings(state: &AppState, result: &ScanResult) {
 
 /// Restores the previous session's results (and re-arms deletion for exactly those paths).
 #[tauri::command]
-fn load_last_scan(app: AppHandle, state: State<'_, AppState>) -> Option<ScanResult> {
-    let bytes = std::fs::read(cache_file(&app)?).ok()?;
-    let mut result: ScanResult = serde_json::from_slice(&bytes).ok()?;
-    scan::forget_off_limits(&mut result);
+fn load_last_scan(state: State<'_, AppState>) -> Option<ScanResult> {
+    let result = store::load_scan(&store::dir()?)?;
     allow_findings(&state, &result);
     Some(result)
 }
 
 /// Persists the UI's copy after a clean, so removed items stay removed on next launch.
 #[tauri::command]
-fn save_scan(app: AppHandle, result: ScanResult) -> Result<(), String> {
-    write_cache(&app, &result)
+fn save_scan(result: ScanResult) -> Result<(), String> {
+    store::save_scan(&store::dir().ok_or("No app data folder")?, &result)
+}
+
+/// The window keeps its settings to itself; the connector runs in another process and needs
+/// the folders to scan and, above all, the ones never to scan.
+#[tauri::command]
+fn share_scan_settings(settings: ScanSettings) -> Result<(), String> {
+    store::save_settings(&store::dir().ok_or("No app data folder")?, &settings)
+}
+
+/// Assistants connected to `gnom mcp`, and what they did lately.
+#[tauri::command]
+fn connected_assistants() -> assistants::Assistants {
+    store::dir().map(|d| assistants::read(&d)).unwrap_or_default()
+}
+
+/// This program's path, for the command that connects an assistant to it.
+#[tauri::command]
+fn program_path() -> Option<String> {
+    std::env::current_exe().ok().map(|p| p.to_string_lossy().into_owned())
 }
 
 #[tauri::command]
@@ -90,7 +94,7 @@ async fn start_scan(app: AppHandle, state: State<'_, AppState>, opts: ScanOption
     state.scanning.store(false, Ordering::SeqCst);
     let result = result.map_err(|e| e.to_string())?;
     allow_findings(&state, &result);
-    if let Err(e) = write_cache(&app, &result) {
+    if let Err(e) = store::dir().ok_or("No app data folder".to_string()).and_then(|d| store::save_scan(&d, &result)) {
         eprintln!("could not cache scan: {e}");
     }
     Ok(result)
@@ -214,10 +218,28 @@ fn reveal(path: String) -> Result<(), String> {
     clean::reveal(&PathBuf::from(path))
 }
 
+/// Deep node_modules / target trees recurse a lot; give the walker roomy stacks.
+fn roomy_stacks() {
+    let _ = rayon::ThreadPoolBuilder::new().stack_size(8 << 20).build_global();
+}
+
+/// Serves an assistant over stdin and stdout until it disconnects.
+pub fn serve_assistant() {
+    roomy_stacks();
+    let code = match mcp::serve() {
+        Ok(()) => 0,
+        Err(e) => {
+            eprintln!("gnom mcp: {e}");
+            1
+        }
+    };
+    // A scan may still be walking; nobody is left to read its result.
+    std::process::exit(code);
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    // Deep node_modules / target trees recurse a lot; give the walker roomy stacks.
-    let _ = rayon::ThreadPoolBuilder::new().stack_size(8 << 20).build_global();
+    roomy_stacks();
     let mut builder = tauri::Builder::default().manage(AppState::default());
 
     // Self-updater + process (relaunch after install) are desktop-only; mobile
@@ -234,6 +256,9 @@ pub fn run() {
             default_roots,
             load_last_scan,
             save_scan,
+            share_scan_settings,
+            connected_assistants,
+            program_path,
             start_scan,
             cancel_scan,
             clean_paths,

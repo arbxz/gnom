@@ -1,4 +1,5 @@
 import type {
+  Assistants,
   CleanOutcome,
   CleanProgress,
   DepReport,
@@ -7,6 +8,7 @@ import type {
   ScanOptions,
   ScanProgress,
   ScanResult,
+  ScanSettings,
 } from "./types";
 
 /** True inside the Tauri shell; false in a plain browser, where demo data stands in. */
@@ -95,6 +97,19 @@ export const api = {
 
   async checkDeps(project: string): Promise<DepReport> {
     return isNative ? invoke("check_deps", { project }) : (await mock()).mockDeps();
+  },
+
+  async shareSettings(settings: ScanSettings): Promise<void> {
+    if (isNative) await invoke("share_scan_settings", { settings });
+  },
+
+  async assistants(): Promise<Assistants> {
+    return isNative ? invoke("connected_assistants") : (await mock()).mockAssistants();
+  },
+
+  /** Where this copy of gnom is installed, or null when that isn't known. */
+  async programPath(): Promise<string | null> {
+    return isNative ? invoke("program_path") : "C:\\Users\\dev\\AppData\\Local\\gnom\\gnom.exe";
   },
 
   async reveal(path: string): Promise<void> {

@@ -39,6 +39,9 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Images, videos and other heavy files
+        run: node scripts/check-media.mjs
+
       - name: Version went up
         if: github.event_name == 'pull_request' && github.base_ref == 'master'
         run: node scripts/check-version.mjs --base origin/master --head HEAD

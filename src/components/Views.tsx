@@ -1,6 +1,7 @@
-import { AlertTriangle, Container, Database, FileWarning, HardDrive, Play, Plus, RefreshCw, Trash2, X } from "lucide-react";
+import { AlertTriangle, Container, Database, ExternalLink, FileWarning, HardDrive, Play, Plus, RefreshCw, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { api } from "../lib/api";
+import { connectCommand } from "../lib/assistants";
+import { api, type OtherApp } from "../lib/api";
 import { appVersion, checkForUpdates } from "../lib/updater";
 import { bytes } from "../lib/format";
 import { trashName } from "../lib/platform";
@@ -462,13 +463,20 @@ diskpart
   );
 }
 
+const OTHER_APPS: { id: OtherApp; name: string; what: string }[] = [
+  { id: "fujin", name: "fujin", what: "Audits your JavaScript projects for vulnerable dependencies, and fixes them on a local branch after checking the build." },
+  { id: "kodo", name: "Kodo", what: "Keeps a board of tickets, todos and ideas for each project, which Claude can update as it works." },
+];
+
 export function SettingsView() {
   const { settings, updateSettings, toast, setIntroOpen } = useStore();
   const [version, setVersion] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
+  const [program, setProgram] = useState<string | null>(null);
 
   useEffect(() => {
     void appVersion().then(setVersion);
+    void api.programPath().then(setProgram);
   }, []);
 
   const onCheckUpdates = async () => {
@@ -542,6 +550,23 @@ export function SettingsView() {
           <Switch label={`Use ${trashName}`} on={settings.toTrash} onChange={(v) => updateSettings({ toTrash: v })} />
         </div>
       </div>
+      {program && (
+        <>
+          <h2 className="list-title kicker">Assistants</h2>
+          <div className="list">
+            <div className="settings-row">
+              <div className="body">
+                Connect Claude Code
+                <small>
+                  Run this in a terminal. The assistant can then scan and read sizes, so folder and project names go to the service behind it. It respects your Never scan list and can't delete anything.
+                </small>
+                <code className="mono command">{connectCommand(program)}</code>
+              </div>
+              <CopyButton text={connectCommand(program)} />
+            </div>
+          </div>
+        </>
+      )}
       <h2 className="list-title kicker">About</h2>
       <div className="list">
         <div className="settings-row">
@@ -563,6 +588,24 @@ export function SettingsView() {
             {checking ? "Checking…" : "Check for updates"}
           </button>
         </div>
+      </div>
+      <h2 className="list-title kicker">Works well with</h2>
+      <div className="list">
+        {OTHER_APPS.map((a) => (
+          <div key={a.id} className="settings-row">
+            <div className="body">
+              {a.name}
+              <small>{a.what}</small>
+            </div>
+            <button
+              className="btn sm"
+              aria-label={`Open ${a.name} on GitHub`}
+              onClick={() => void api.openAppPage(a.id).catch((e) => toast({ kind: "error", title: `Couldn't open ${a.name}'s page`, body: String(e) }))}
+            >
+              <ExternalLink size={14} /> GitHub
+            </button>
+          </div>
+        ))}
       </div>
       <h2 className="list-title kicker">Appearance</h2>
       <div className="list">

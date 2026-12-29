@@ -92,6 +92,16 @@ pub struct ScanOptions {
     pub large_file_mb: u64,
 }
 
+/// The window's scan settings, as shared with the assistant connector.
+#[derive(Serialize, Deserialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct ScanSettings {
+    pub roots: Vec<String>,
+    pub exclude: Vec<String>,
+    pub large_file_mb: u64,
+    pub stale_days: u64,
+}
+
 fn default_large_mb() -> u64 {
     200
 }

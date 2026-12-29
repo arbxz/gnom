@@ -1,4 +1,5 @@
 import type {
+  Assistants,
   CleanOutcome,
   CleanProgress,
   DepReport,
@@ -7,6 +8,7 @@ import type {
   ScanOptions,
   ScanProgress,
   ScanResult,
+  ScanSettings,
 } from "./types";
 
 /** True inside the Tauri shell; false in a plain browser, where demo data stands in. */
@@ -21,6 +23,9 @@ async function listen<T>(event: string, cb: (payload: T) => void): Promise<() =>
   const { listen } = await import("@tauri-apps/api/event");
   return listen<T>(event, (e) => cb(e.payload));
 }
+
+/** arbxz's other apps, which Settings links to. The Rust side knows the same names. */
+export type OtherApp = "fujin" | "kodo";
 
 const mock = () => import("./mock");
 const DEMO_SCAN_KEY = "gnom.demo.lastScan";
@@ -97,8 +102,27 @@ export const api = {
     return isNative ? invoke("check_deps", { project }) : (await mock()).mockDeps();
   },
 
+  async shareSettings(settings: ScanSettings): Promise<void> {
+    if (isNative) await invoke("share_scan_settings", { settings });
+  },
+
+  async assistants(): Promise<Assistants> {
+    return isNative ? invoke("connected_assistants") : (await mock()).mockAssistants();
+  },
+
+  /** Where this copy of gnom is installed, or null when that isn't known. */
+  async programPath(): Promise<string | null> {
+    return isNative ? invoke("program_path") : "C:\\Users\\dev\\AppData\\Local\\gnom\\gnom.exe";
+  },
+
   async reveal(path: string): Promise<void> {
     if (isNative) await invoke("reveal", { path });
+  },
+
+  /** Opens the app's GitHub page in the browser. */
+  async openAppPage(app: OtherApp): Promise<void> {
+    if (isNative) await invoke("open_app_page", { app });
+    else window.open(`https://github.com/arbxz/${app}`, "_blank", "noopener");
   },
 
   async window(action: "minimize" | "toggleMaximize" | "close"): Promise<void> {

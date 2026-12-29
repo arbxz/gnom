@@ -23,6 +23,28 @@ To uninstall, use **Windows Settings → Apps → gnom**.
 - **Unused npm deps**: a quick check for packages in `package.json` that nothing imports.
 - **Disk map**: a zoomable map of everything scanned, with the dev junk in colour.
 
+## Connect an assistant
+
+Claude Code, Claude Desktop, Cursor and other MCP clients can ask gnom what is filling your disk. In gnom, **Settings → Assistants** has the command for Claude Code with the right path in it:
+
+```bash
+claude mcp add --scope user gnom -- "/Applications/gnom.app/Contents/MacOS/gnom" mcp
+```
+
+The assistant gets three tools, and all of them only look:
+
+- `scan` measures the folders set in gnom, or other folders it names.
+- `list_junk` reads the last scan: sizes, projects, how stale each item is and how to get it back.
+- `containers` lists the images, containers and volumes nothing uses.
+
+It can't delete anything through gnom. You do that in the window.
+
+While an assistant is connected, its name is in gnom's title bar with what it is doing. Click it for its latest calls. A card appears when one connects, and when it finishes a scan of your own folders, with a button that opens the results.
+
+Open gnom once before the first scan. That is how the assistant learns your folders and your **Never scan** list, and it won't scan without them.
+
+When fujin or Kodo is on the same computer, gnom tells the assistant how to use them together, such as checking a project's Kodo board before suggesting that it be cleared. It only checks that one of their files exists. The assistant uses each app through its own connection, and gnom never calls them.
+
 ## Deleting safely
 
 - gnom only deletes paths its last scan reported; anything else is refused.
@@ -42,10 +64,18 @@ To uninstall, use **Windows Settings → Apps → gnom**.
 
 ## Your data and the network
 
-- **Everything stays on your machine.** No accounts, no telemetry, no analytics.
-- **What gnom stores:** your settings, and the results of your last scan in `%APPDATA%\com.arbxz.gnom\last-scan.json`, so it reopens on them. The results include folder paths and sizes from your disk. Uninstalling removes the app, not this file; delete the folder if you want it gone.
+- **Everything stays on your machine**, unless you connect an assistant. No accounts, no telemetry, no analytics.
+- **If you connect an assistant:** what it asks for goes to the service behind it. That means folder paths, project names, sizes, and image, container and volume names. File contents are never read out.
+- **What gnom stores:** your settings, and the results of your last scan in `%APPDATA%\com.arbxz.gnom\last-scan.json`, so it reopens on them. The results include folder paths and sizes from your disk. Next to it are your scan settings (`scan-settings.json`) and, for each connected assistant, a short record of its calls (`assistants/`), cleared an hour after it disconnects. On macOS the folder is `~/Library/Application Support/com.arbxz.gnom`. Uninstalling removes the app, not this folder; delete it if you want it gone.
 - **What gnom sends:** one request on launch to `github.com/arbxz/gnom` to see whether a newer version exists. No information about you or your files is sent.
 - **Commands it runs:** the `docker` CLI to list images and containers, and a cache's own clean command when you press **Run**. Those tools may use the network themselves (for example `npm`).
+
+## Works well with
+
+- [fujin](https://github.com/arbxz/fujin): audits your JavaScript projects for vulnerable dependencies, and fixes them on a local branch after checking the build.
+- [Kodo](https://github.com/arbxz/kodo): keeps a board of tickets, todos and ideas for each project, which Claude can update as it works.
+
+Each app works on its own. None of them needs the others.
 
 ## Develop
 

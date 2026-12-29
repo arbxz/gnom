@@ -1,5 +1,5 @@
 // Demo data for running the UI in a plain browser (no Tauri backend).
-import type { Category, CleanOutcome, CleanProgress, DepReport, DockerReport, Finding, Project, ScanProgress, ScanResult, TreeNode } from "./types";
+import type { Assistants, Category, CleanOutcome, CleanProgress, DepReport, DockerReport, Finding, Project, ScanProgress, ScanResult, TreeNode } from "./types";
 
 const GB = 1024 ** 3;
 const MB = 1024 ** 2;
@@ -256,6 +256,14 @@ export async function mockDocker(): Promise<DockerReport> {
       { kind: "Build Cache", total: 84, active: 0, size: 4.7e9, reclaimable: 4.7e9 },
     ],
     disks: [{ label: "Docker Desktop data", path: `${HOME}\\AppData\\Local\\Docker\\wsl\\disk\\docker_data.vhdx`, size: 38 * GB }],
+  };
+}
+
+export function mockAssistants(): Assistants {
+  const at = (now - 600) * 1000;
+  return {
+    connected: [{ id: "demo", client: "Claude Code", connectedAt: at, current: [] }],
+    recent: [{ id: "demo-1", client: "Claude Code", tool: "list_junk", startedAt: at + 60_000, endedAt: at + 60_200, ok: true, detail: "28.4 GB in 19 places" }],
   };
 }
 

@@ -28,7 +28,7 @@ export function Caches() {
       <PageHead title="Package caches" sub={`${bytes(sum(items))} of downloaded packages, toolchains and browsers shared by all your projects.`} />
       {withCmd.length > 0 && (
         <>
-          <h2 className="list-title">Gentle clean · official commands</h2>
+          <h2 className="list-title kicker">Gentle clean · official commands</h2>
           <div className="list">
             {withCmd.map((f) => (
               <div key={f.path} className="row">
@@ -46,7 +46,7 @@ export function Caches() {
           </div>
         </>
       )}
-      <h2 className="list-title">
+      <h2 className="list-title kicker">
         <SelectAll paths={items.map((i) => i.path)} label="Select all caches" /> Delete cache folders
       </h2>
       <div className="list">
@@ -254,7 +254,7 @@ export function Docker() {
         ))}
       </div>
 
-      <h2 className="list-title" style={{ justifyContent: "space-between" }}>
+      <h2 className="list-title kicker" style={{ justifyContent: "space-between" }}>
         <span>Images · {unused.length} not used by any container</span>
         {selImg.size > 0 && (
           <button className="btn sm danger" disabled={busy} onClick={askImages}>
@@ -271,7 +271,7 @@ export function Docker() {
 
       {docker.containers.length > 0 && (
         <>
-          <h2 className="list-title" style={{ justifyContent: "space-between" }}>
+          <h2 className="list-title kicker" style={{ justifyContent: "space-between" }}>
             <span>Containers · {stopped.length} stopped</span>
             {selCon.size > 0 && (
               <button className="btn sm danger" disabled={busy} onClick={askContainers}>
@@ -303,7 +303,7 @@ export function Docker() {
 
       {volumes.length > 0 && (
         <>
-          <h2 className="list-title" style={{ justifyContent: "space-between" }}>
+          <h2 className="list-title kicker" style={{ justifyContent: "space-between" }}>
             <span>Volumes · {freeVolumes.length} not used by any container</span>
             {selVol.size > 0 && (
               <button className="btn sm danger" disabled={busy} onClick={askVolumes}>
@@ -405,7 +405,7 @@ function VirtualDisks() {
   if (!docker.disks[0].path.includes("\\")) {
     return (
       <>
-        <h2 className="list-title">
+        <h2 className="list-title kicker">
           <HardDrive size={14} /> Virtual disks
         </h2>
         <div className="card">
@@ -429,7 +429,7 @@ function VirtualDisks() {
   }
   return (
     <>
-      <h2 className="list-title">
+      <h2 className="list-title kicker">
         <HardDrive size={14} /> WSL virtual disks
       </h2>
       <div className="card">
@@ -522,11 +522,11 @@ export function SettingsView() {
   return (
     <>
       <PageHead title="Settings" sub="Saved on this machine." />
-      <h2 className="list-title">Scan locations</h2>
+      <h2 className="list-title kicker">Scan locations</h2>
       <div className="list">{pathList("roots", root, setRoot, "Folder to scan, e.g. D:\\dev")}</div>
-      <h2 className="list-title">Never scan</h2>
+      <h2 className="list-title kicker">Never scan</h2>
       <div className="list">{pathList("exclude", ex, setEx, "Folder to skip entirely")}</div>
-      <h2 className="list-title">Rules</h2>
+      <h2 className="list-title kicker">Rules</h2>
       <div className="list">
         <div className="settings-row">
           <div className="body">
@@ -552,7 +552,7 @@ export function SettingsView() {
       </div>
       {program && (
         <>
-          <h2 className="list-title">Assistants</h2>
+          <h2 className="list-title kicker">Assistants</h2>
           <div className="list">
             <div className="settings-row">
               <div className="body">
@@ -567,7 +567,7 @@ export function SettingsView() {
           </div>
         </>
       )}
-      <h2 className="list-title">About</h2>
+      <h2 className="list-title kicker">About</h2>
       <div className="list">
         <div className="settings-row">
           <div className="body">
@@ -589,7 +589,7 @@ export function SettingsView() {
           </button>
         </div>
       </div>
-      <h2 className="list-title">Works well with</h2>
+      <h2 className="list-title kicker">Works well with</h2>
       <div className="list">
         {OTHER_APPS.map((a) => (
           <div key={a.id} className="settings-row">
@@ -607,7 +607,7 @@ export function SettingsView() {
           </div>
         ))}
       </div>
-      <h2 className="list-title">Appearance</h2>
+      <h2 className="list-title kicker">Appearance</h2>
       <div className="list">
         <div className="settings-row">
           <div className="body">Theme</div>

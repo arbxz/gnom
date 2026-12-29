@@ -44,7 +44,7 @@ function Frame() {
       <TitleBar />
       <Sidebar />
       <main className="main">
-        <div className="scroll" style={bare ? { padding: 0 } : undefined} key={view}>
+        <div className="scroll numbered" style={bare ? { padding: 0 } : undefined} key={view}>
           <Content />
         </div>
         <Tray />

@@ -8,6 +8,10 @@ Tauri 2 desktop app that finds dev junk (node_modules, build output, caches, Doc
 - To try a debug build without touching your real scan, set `GNOM_DATA_DIR` to an empty folder.
 - The default branch is `master`. A pushed `vX.Y.Z` tag starts `.github/workflows/release.yml`.
 
+## Styles
+
+`src/sheet/` is copied from the `arbxz/shadowscript-theme` repo: colours, type and the controls every Shadowscript product shares. Change it there and sync it, never edit it here (a test checks). `src/styles.css` holds what only gnom has.
+
 ## Practices
 
 Follow the `arbxz-practices` skill on every change. Run `pnpm install` once so the `prepare` script points git at `.githooks/`. The pre-push hook runs typecheck, tests and build. On a push to `master` it also checks that the version went up.

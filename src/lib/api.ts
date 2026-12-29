@@ -22,6 +22,9 @@ async function listen<T>(event: string, cb: (payload: T) => void): Promise<() =>
   return listen<T>(event, (e) => cb(e.payload));
 }
 
+/** arbxz's other apps, which Settings links to. The Rust side knows the same names. */
+export type OtherApp = "fujin" | "kodo";
+
 const mock = () => import("./mock");
 const DEMO_SCAN_KEY = "gnom.demo.lastScan";
 
@@ -99,6 +102,12 @@ export const api = {
 
   async reveal(path: string): Promise<void> {
     if (isNative) await invoke("reveal", { path });
+  },
+
+  /** Opens the app's GitHub page in the browser. */
+  async openAppPage(app: OtherApp): Promise<void> {
+    if (isNative) await invoke("open_app_page", { app });
+    else window.open(`https://github.com/arbxz/${app}`, "_blank", "noopener");
   },
 
   async window(action: "minimize" | "toggleMaximize" | "close"): Promise<void> {

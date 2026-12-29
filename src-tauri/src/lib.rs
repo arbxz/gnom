@@ -237,6 +237,28 @@ pub fn serve_assistant() {
     std::process::exit(code);
 }
 
+/// The GitHub page of an app Settings links to. The window sends a name, never
+/// a URL, so nothing else can be opened.
+fn app_page(app: &str) -> Option<&'static str> {
+    match app {
+        "fujin" => Some("https://github.com/arbxz/fujin"),
+        "kodo" => Some("https://github.com/arbxz/kodo"),
+        _ => None,
+    }
+}
+
+#[tauri::command]
+fn open_app_page(app: String) -> Result<(), String> {
+    let url = app_page(&app).ok_or("Unknown app")?;
+    #[cfg(windows)]
+    let r = std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", url]).spawn();
+    #[cfg(target_os = "macos")]
+    let r = std::process::Command::new("open").arg(url).spawn();
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let r = std::process::Command::new("xdg-open").arg(url).spawn();
+    r.map(|_| ()).map_err(|e| e.to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     roomy_stacks();
@@ -266,7 +288,8 @@ pub fn run() {
             docker_report,
             docker_action,
             check_deps,
-            reveal
+            reveal,
+            open_app_page
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
@@ -274,6 +297,13 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn opens_only_known_app_pages() {
+        assert_eq!(super::app_page("fujin"), Some("https://github.com/arbxz/fujin"));
+        assert_eq!(super::app_page("kodo"), Some("https://github.com/arbxz/kodo"));
+        assert_eq!(super::app_page("https://example.com"), None);
+    }
+
     // NSIS stretches or refuses an image of the wrong size or format, and only
     // on the Windows runner, so check them here. Re-render them with
     // installer/render.mjs.

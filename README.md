@@ -68,6 +68,13 @@ Open gnom once before the first scan. That is how the assistant learns your fold
 - **What gnom sends:** one request on launch to `github.com/arbxz/gnom` to see whether a newer version exists. No information about you or your files is sent.
 - **Commands it runs:** the `docker` CLI to list images and containers, and a cache's own clean command when you press **Run**. Those tools may use the network themselves (for example `npm`).
 
+## Works well with
+
+- [fujin](https://github.com/arbxz/fujin): audits your JavaScript projects for vulnerable dependencies, and fixes them on a local branch after checking the build.
+- [Kodo](https://github.com/arbxz/kodo): keeps a board of tickets, todos and ideas for each project, which Claude can update as it works.
+
+Each app works on its own. None of them needs the others.
+
 ## Develop
 
 ```bash

@@ -1,72 +1,22 @@
-/* gnom: the drafting sheet from arbxz/oriie (design-system/oriie/MASTER.md).
-   Warm paper, ink, 1px hairlines, square corners, no blur or glass, one accent.
-   gnom's accent is its icon's blue (#0062FE). It marks things (focus ring,
-   section numbers, heavy files, progress) and is never small text: --accent-ink
-   is the text-safe step. fujin shares this system with its own vermilion accent:
-   keep the two in step by hand. */
+@import "./sheet/tokens.css";
+@import "./sheet/parts.css";
+
+/* gnom on the shared drafting sheet. src/sheet is copied from
+   arbxz/shadowscript-theme: colours, type and the controls every product shares.
+   Change those there. This file holds what only gnom has. Its accent is the
+   shared default, its icon's blue. */
 :root {
-  color-scheme: light;
-  --font: "Familjen Grotesk Variable", "Segoe UI", system-ui, sans-serif;
-  --mono: "Geist Mono Variable", ui-monospace, "SF Mono", Consolas, monospace;
-
-  /* Contrast on --bg: text 12.7, text-2 5.6, line-strong 3.0, accent 4.3 (marks only),
-     accent-ink 5.7 (white on it 6.6), warn 5.5, danger 5.7, ok 6.1 */
-  --bg: #efeee9;
-  --raised: #f7f6f2;
+  --chip: 20px;
+  --text-3: var(--text-2);
   --float: rgb(239 238 233 / 0.96);
-  --text: #282828;
-  --text-2: #5e5e5b;
-  --text-3: #5e5e5b;
-  --line: #b3b3af; /* decorative rules only, 1.8:1 */
-  --line-strong: #84837e; /* outline of anything clickable, 3.0:1 */
-  --accent: #0062fe;
-  --accent-ink: #0052d6;
-  --on-accent: #fff;
-  --warn: #8a5300;
-  --danger: #b42318;
-  --ok: #2f6b2f;
-  --shadow: rgb(40 40 40 / 0.1);
 }
-
-/* The sheet at night: warm charcoal in the paper's hue, ink a step short of white,
-   the blue lifted so it reads on the dark ground (accent 5.4, accent-ink 6.9). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg: #1b1a18;
-    --raised: #24231f;
     --float: rgb(27 26 24 / 0.96);
-    --text: #e9e7e0;
-    --text-2: #a6a49c;
-    --text-3: #a6a49c;
-    --line: #3c3b37;
-    --line-strong: #7a7871;
-    --accent: #4d8dff;
-    --accent-ink: #6ea2ff;
-    --on-accent: #1b1a18;
-    --warn: #e3a73f;
-    --danger: #ff7b6e;
-    --ok: #8fcf86;
-    --shadow: rgb(0 0 0 / 0.45);
   }
 }
 :root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #1b1a18;
-  --raised: #24231f;
   --float: rgb(27 26 24 / 0.96);
-  --text: #e9e7e0;
-  --text-2: #a6a49c;
-  --text-3: #a6a49c;
-  --line: #3c3b37;
-  --line-strong: #7a7871;
-  --accent: #4d8dff;
-  --accent-ink: #6ea2ff;
-  --on-accent: #1b1a18;
-  --warn: #e3a73f;
-  --danger: #ff7b6e;
-  --ok: #8fcf86;
-  --shadow: rgb(0 0 0 / 0.45);
 }
 
 /* Categories are drawn like a drawing's hatches, in ink, so they stay apart
@@ -173,28 +123,19 @@ select {
   }
 }
 
-/* Labels: mono, uppercase, 11px. The sheet's headings are numbered by a CSS
-   counter, the number in the text-safe accent. Don't hand-number them. */
+/* Labels on elements that can't take the shared .mono-label or .kicker class. */
 .sidebar h6,
-.list-title,
-.hero .kicker,
-
 .progress-stats span,
 .intro-top,
 .card h3 {
-  font: 400 11px/1.3 var(--mono);
+  font: 400 var(--label) / 1.3 var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-2);
 }
-.scroll {
-  counter-reset: sheet;
-}
-.hero .kicker::before,
-.list-title::before {
-  counter-increment: sheet;
-  content: counter(sheet, decimal-leading-zero);
-  color: var(--accent-ink);
+/* Their gap spaces the number. */
+.numbered .kicker::before {
+  margin-right: 0;
 }
 
 /* ---------- App frame ---------- */
@@ -235,6 +176,9 @@ select {
   border-right: 1px solid var(--line);
   padding: 0 16px;
 }
+.titlebar > .chip.accent {
+  border-right-color: var(--text);
+}
 .titlebar > .chip.accent::before {
   content: "";
   width: 6px;
@@ -272,36 +216,6 @@ select {
   opacity: 0.45;
 }
 
-/* Tags: mono uppercase in a 1px frame. Status colours only where they carry meaning. */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: 0;
-  border: 1px solid var(--line-strong);
-  color: var(--text);
-  font: 400 11px/1 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
-.chip.accent {
-  border-color: var(--text);
-}
-.chip.warn {
-  border-color: var(--warn);
-  color: var(--warn);
-}
-.chip.ok {
-  border-color: var(--ok);
-  color: var(--ok);
-}
-.chip.danger {
-  border-color: var(--danger);
-  color: var(--danger);
-}
 .winctl {
   display: flex;
   align-self: stretch;
@@ -449,45 +363,7 @@ select {
   flex: 1;
 }
 
-/* ---------- Buttons: outlined, uppercase; hover inverts like a selected cell ---------- */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 0 12px;
-  border-radius: 0;
-  border: 1px solid var(--line-strong);
-  background: transparent;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
-}
-.btn:hover:not(:disabled) {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--bg);
-}
-.btn:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-/* One per panel: ink fill; hover goes to the text-safe accent. */
-.btn.primary {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--bg);
-}
-.btn.primary:hover:not(:disabled) {
-  background: var(--accent-ink);
-  border-color: var(--accent-ink);
-  color: var(--on-accent);
-}
+/* ---------- Controls: what gnom adds to the shared ones ---------- */
 .btn.tinted {
   border-color: var(--line-strong);
 }
@@ -524,92 +400,24 @@ select {
   padding: 0 20px;
   font-size: 13px;
 }
+
+/* Icons in a row stay bare until hover. */
 .icon-btn {
   width: 32px;
   height: 32px;
-  display: inline-grid;
-  place-items: center;
-  border: 1px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: var(--text);
-  cursor: pointer;
-  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+  border-color: transparent;
 }
-.icon-btn:hover {
-  background: var(--text);
-  color: var(--bg);
-}
-
-/* Segments are ruled cells; the active one is filled with ink. */
 .segmented {
-  display: inline-flex;
-  border-radius: 0;
-  border: 1px solid var(--line-strong);
+  height: auto;
 }
 .segmented button {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
   min-height: 30px;
-  padding: 0 12px;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  color: var(--text);
-  transition: background-color 150ms ease-out, color 150ms ease-out;
 }
-.segmented button + button {
-  border-left: 1px solid var(--line);
-}
-.segmented button:hover {
-  background: var(--raised);
-}
-.segmented button[aria-pressed="true"] {
-  background: var(--text);
-  color: var(--bg);
-}
-
 .search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 34px;
-  padding: 0 10px;
-  border-radius: 0;
-  border: 1px solid var(--line-strong);
-  background: var(--raised);
-  color: var(--text-2);
   min-width: 220px;
 }
-.search:focus-within {
-  border-color: var(--text);
-  outline: 2px solid var(--accent);
-}
-.search input {
-  border: 0;
-  outline: 0;
-  background: transparent;
-  flex: 1;
-  min-width: 0;
-  color: var(--text);
-  font-size: 13px;
-}
 .field {
-  height: 34px;
-  padding: 0 8px;
-  border-radius: 0;
-  border: 1px solid var(--line-strong);
-  background: var(--raised);
-  outline: 0;
-  min-width: 0;
   font-size: 13px;
-}
-.field:focus-visible {
-  border-color: var(--text);
-  outline: 2px solid var(--accent);
 }
 
 /* A square switch: an outlined track, the knob fills with ink when on. */

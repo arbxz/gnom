@@ -1,0 +1,234 @@
+/* shadowscript-theme 0.2.0 sha256:4dc1314c998561760444d60b8db675aac4c19d4c2e020f7274a346bdca7d39cf. Copied: change it in arbxz/shadowscript-theme. */
+/*
+ * The controls the products share, as fujin and gnom draw them. Square
+ * corners, hairlines, no blur; hover fills with ink.
+ *
+ * Import this before a product's own rules, which then win as usual. With
+ * Tailwind, import it into the components layer so utilities win too:
+ * @import "./parts.css" layer(components);
+ */
+
+/* The sizes a product may change. */
+:root {
+	/* The height every control in a row shares. */
+	--control: 34px;
+	/* A mono label's text, and a tag's height. */
+	--label: 11px;
+	--chip: 22px;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: var(--control);
+	padding: 0 12px;
+	border: 1px solid var(--line-strong);
+	border-radius: 0;
+	background: transparent;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	white-space: nowrap;
+	cursor: pointer;
+}
+.btn,
+.icon-btn,
+.segmented button {
+	transition:
+		background-color 150ms ease-out,
+		color 150ms ease-out,
+		border-color 150ms ease-out;
+}
+.btn:hover:not(:disabled),
+.icon-btn:hover:not(:disabled) {
+	border-color: var(--text);
+	background: var(--text);
+	color: var(--bg);
+}
+.btn:disabled,
+.icon-btn:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+/* One per panel: filled with ink, and hover goes to the text-safe accent. */
+.btn.primary {
+	border-color: var(--text);
+	background: var(--text);
+	color: var(--bg);
+}
+.btn.primary:hover:not(:disabled) {
+	border-color: var(--accent-ink);
+	background: var(--accent-ink);
+	color: var(--on-accent);
+}
+/* An icon alone. */
+.icon-btn {
+	display: inline-grid;
+	flex: none;
+	place-items: center;
+	width: var(--control);
+	height: var(--control);
+	border: 1px solid var(--line-strong);
+	border-radius: 0;
+	background: transparent;
+	color: var(--text);
+	cursor: pointer;
+}
+
+/* ---------- Labels ---------- */
+.mono-label,
+.kicker {
+	color: var(--text-2);
+	font: 400 var(--label) / 1.3 var(--mono);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+/* A section's label. Inside .numbered they count up, so don't number by hand. */
+.numbered {
+	counter-reset: sheet;
+}
+.numbered .kicker::before {
+	counter-increment: sheet;
+	content: counter(sheet, decimal-leading-zero);
+	/* The number is decoration, so it has no spoken text where supported. */
+	content: counter(sheet, decimal-leading-zero) / "";
+	margin-right: 8px;
+	color: var(--accent-ink);
+}
+
+/* ---------- Tags ---------- */
+/* Status colours only where they carry a status. */
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: var(--chip);
+	padding: 0 6px;
+	border: 1px solid var(--line-strong);
+	border-radius: 0;
+	color: var(--text);
+	font: 400 11px / 1 var(--mono);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+.chip.accent {
+	border-color: var(--text);
+}
+.chip.ok {
+	border-color: var(--ok);
+	color: var(--ok);
+}
+.chip.warn {
+	border-color: var(--warn);
+	color: var(--warn);
+}
+.chip.danger {
+	border-color: var(--danger);
+	color: var(--danger);
+}
+
+/* ---------- Segments: ruled cells, the active one filled with ink ---------- */
+.segmented {
+	display: inline-flex;
+	align-items: stretch;
+	height: var(--control);
+	border: 1px solid var(--line-strong);
+	border-radius: 0;
+}
+.segmented button {
+	padding: 0 12px;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: var(--text);
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	cursor: pointer;
+}
+.segmented button + button {
+	border-left: 1px solid var(--line);
+}
+.segmented button:hover {
+	background: var(--raised);
+}
+.segmented button:is([aria-pressed="true"], [aria-selected="true"]) {
+	background: var(--text);
+	color: var(--bg);
+}
+
+/* ---------- Fields ---------- */
+.field {
+	min-width: 0;
+	height: var(--control);
+	padding: 0 8px;
+	border: 1px solid var(--line-strong);
+	border-radius: 0;
+	background: var(--raised);
+	color: var(--text);
+	outline: 0;
+}
+.field:focus-visible,
+.search:focus-within {
+	border-color: var(--text);
+	outline: 2px solid var(--accent);
+}
+/* A field with an icon in front: a <label> around the icon and the input. */
+.search {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: var(--control);
+	padding: 0 10px;
+	border: 1px solid var(--line-strong);
+	border-radius: 0;
+	background: var(--raised);
+	color: var(--text-2);
+}
+.search input {
+	flex: 1;
+	min-width: 0;
+	border: 0;
+	background: transparent;
+	color: var(--text);
+	font-size: 13px;
+	outline: 0;
+}
+
+/* ---------- Surfaces ---------- */
+/* Ink border and one hard shadow. */
+.panel {
+	border: 1px solid var(--text);
+	box-shadow: 6px 6px 0 var(--shadow);
+}
+
+/* Facts as a table of cells: a <dl> of <div><dt/><dd/></div>. The gap shows
+   the line colour through, so cells wrap without double rules. */
+.cells {
+	display: grid;
+	gap: 1px;
+	margin: 0;
+	border: 1px solid var(--line);
+	background: var(--line);
+}
+.cells > * {
+	padding: 16px 20px;
+	background: var(--bg);
+}
+.cells dt {
+	color: var(--text-2);
+	font: 400 var(--label) / 1.3 var(--mono);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+.cells dd {
+	margin: 6px 0 0;
+	font-weight: 600;
+	line-height: 1.3;
+}

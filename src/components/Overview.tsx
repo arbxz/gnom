@@ -90,7 +90,7 @@ export function Overview() {
 
       <div className="grid cols-2" style={{ marginTop: 6 }}>
         <section>
-          <h2 className="list-title">
+          <h2 className="list-title kicker">
             <Flame size={14} /> Biggest offenders
           </h2>
           <div className="list">
@@ -100,7 +100,7 @@ export function Overview() {
           </div>
         </section>
         <section>
-          <h2 className="list-title">
+          <h2 className="list-title kicker">
             <Clock size={14} /> Untouched for {settings.staleDays}+ days
           </h2>
           <div className="list">

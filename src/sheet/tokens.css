@@ -1,0 +1,78 @@
+/* shadowscript-theme 0.2.0 sha256:6d847c7f536e65f4ba24cee23608f78b43c849ddadfec21cf85189d27a874ad8. Copied: change it in arbxz/shadowscript-theme. */
+/*
+ * Colours, type and the accent slot. The names are the ones gnom and fujin
+ * already use. Light is paper, dark is the same sheet at night.
+ *
+ * The theme follows the OS until <html data-theme="light|dark"> says
+ * otherwise. .sheet-paper and .sheet-night pin one part of a page.
+ */
+:root,
+.sheet-paper {
+	color-scheme: light;
+	--bg: #efeee9;
+	--raised: #f7f6f2;
+	--text: #282828;
+	--text-2: #5e5e5b;
+	/* Decorative rules only, 1.8:1. */
+	--line: #b3b3af;
+	/* The outline of anything clickable, 3:1. */
+	--line-strong: #84837e;
+	--warn: #8a5300;
+	--danger: #b42318;
+	--ok: #2f6b2f;
+	--shadow: rgb(40 40 40 / 0.1);
+
+	/* The accent slot. The default is the studio's blue; each product
+	   sets its own. --accent marks things and is never small text,
+	   --accent-ink is the step that is safe for text. */
+	--accent: #0062fe;
+	--accent-ink: #0052d6;
+	--on-accent: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		color-scheme: dark;
+		--bg: #1b1a18;
+		--raised: #24231f;
+		--text: #e9e7e0;
+		--text-2: #a6a49c;
+		--line: #3c3b37;
+		--line-strong: #7a7871;
+		--warn: #e3a73f;
+		--danger: #ff7b6e;
+		--ok: #8fcf86;
+		--shadow: rgb(0 0 0 / 0.45);
+		--accent: #4d8dff;
+		--accent-ink: #6ea2ff;
+		--on-accent: #1b1a18;
+	}
+}
+
+:root[data-theme="dark"],
+.sheet-night {
+	color-scheme: dark;
+	--bg: #1b1a18;
+	--raised: #24231f;
+	--text: #e9e7e0;
+	--text-2: #a6a49c;
+	--line: #3c3b37;
+	--line-strong: #7a7871;
+	--warn: #e3a73f;
+	--danger: #ff7b6e;
+	--ok: #8fcf86;
+	--shadow: rgb(0 0 0 / 0.45);
+	--accent: #4d8dff;
+	--accent-ink: #6ea2ff;
+	--on-accent: #1b1a18;
+}
+
+:root {
+	/* fontsource adds "Variable" to the names. */
+	--font:
+		"Familjen Grotesk Variable", "Familjen Grotesk", "Segoe UI", system-ui,
+		sans-serif;
+	--mono:
+		"Geist Mono Variable", "Geist Mono", ui-monospace, "SF Mono", Consolas,
+		monospace;
+}

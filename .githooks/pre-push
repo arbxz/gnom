@@ -20,6 +20,9 @@ if [ -f package.json ]; then
   done
 fi
 
+echo "pre-push: checking images, videos and other heavy files"
+node scripts/check-media.mjs
+
 # git passes "<local ref> <local sha> <remote ref> <remote sha>" lines on stdin
 while read -r local_ref local_sha remote_ref remote_sha; do
   case "$remote_ref" in

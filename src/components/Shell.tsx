@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  Bot,
   CheckCircle2,
   Container,
   Copy,
@@ -22,6 +23,7 @@ import { platform, trashName } from "../lib/platform";
 import { ago, bytes, count } from "../lib/format";
 import { CATEGORIES, CATEGORY } from "../lib/meta";
 import { useStore, type View } from "../state";
+import { AssistantStatus } from "./Assistants";
 import { AppIcon, Logo, sum } from "./ui";
 
 // Caption glyphs are drawn rather than taken from lucide: Windows draws them as
@@ -80,6 +82,7 @@ export function TitleBar() {
       </div>
       {!isNative && <span className="chip accent">Demo data</span>}
       <div className="drag" />
+      <AssistantStatus />
       {result && (
         <button className="btn sm tinted" onClick={startScan} disabled={scanning}>
           <RefreshCw size={14} className={scanning ? "spin" : ""} /> {scanning ? "Scanning…" : "Rescan"}
@@ -373,30 +376,33 @@ export function Toasts() {
   const { toasts, dismiss } = useStore();
   return (
     <div className="toasts" aria-live="polite">
-      {toasts.map((t) => (
-        <div key={t.id} className="toast" role={t.kind === "error" ? "alert" : "status"}>
-          {t.kind === "ok" ? <CheckCircle2 size={20} color="var(--ok)" /> : t.kind === "error" ? <AlertTriangle size={20} color="var(--danger)" /> : <Info size={20} color="var(--text)" />}
-          <div className="body">
-            <b>{t.title}</b>
-            {t.body && <p>{t.body}</p>}
-            {t.action && (
-              <button
-                className="btn sm primary"
-                style={{ marginTop: 8 }}
-                onClick={() => {
-                  t.action!.run();
-                  dismiss(t.id);
-                }}
-              >
-                <RefreshCw size={13} /> {t.action.label}
-              </button>
-            )}
+      {toasts.map((t) => {
+        const ActionIcon = t.action?.icon === undefined ? RefreshCw : t.action.icon;
+        return (
+          <div key={t.id} className="toast" role={t.kind === "error" ? "alert" : "status"}>
+            {t.kind === "ok" ? <CheckCircle2 size={20} color="var(--ok)" /> : t.kind === "error" ? <AlertTriangle size={20} color="var(--danger)" /> : t.kind === "assistant" ? <Bot size={20} color="var(--text)" /> : <Info size={20} color="var(--text)" />}
+            <div className="body">
+              <b>{t.title}</b>
+              {t.body && <p>{t.body}</p>}
+              {t.action && (
+                <button
+                  className="btn sm primary"
+                  style={{ marginTop: 8 }}
+                  onClick={() => {
+                    t.action!.run();
+                    dismiss(t.id);
+                  }}
+                >
+                  {ActionIcon && <ActionIcon size={13} />} {t.action.label}
+                </button>
+              )}
+            </div>
+            <button className="icon-btn" style={{ width: 24, height: 24 }} aria-label="Dismiss" onClick={() => dismiss(t.id)}>
+              <X size={14} />
+            </button>
           </div>
-          <button className="icon-btn" style={{ width: 24, height: 24 }} aria-label="Dismiss" onClick={() => dismiss(t.id)}>
-            <X size={14} />
-          </button>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

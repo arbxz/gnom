@@ -1,5 +1,6 @@
 import { AlertTriangle, Container, Database, ExternalLink, FileWarning, HardDrive, Play, Plus, RefreshCw, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { connectCommand } from "../lib/assistants";
 import { api, type OtherApp } from "../lib/api";
 import { appVersion, checkForUpdates } from "../lib/updater";
 import { bytes } from "../lib/format";
@@ -471,9 +472,11 @@ export function SettingsView() {
   const { settings, updateSettings, toast, setIntroOpen } = useStore();
   const [version, setVersion] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
+  const [program, setProgram] = useState<string | null>(null);
 
   useEffect(() => {
     void appVersion().then(setVersion);
+    void api.programPath().then(setProgram);
   }, []);
 
   const onCheckUpdates = async () => {
@@ -547,6 +550,23 @@ export function SettingsView() {
           <Switch label={`Use ${trashName}`} on={settings.toTrash} onChange={(v) => updateSettings({ toTrash: v })} />
         </div>
       </div>
+      {program && (
+        <>
+          <h2 className="list-title">Assistants</h2>
+          <div className="list">
+            <div className="settings-row">
+              <div className="body">
+                Connect Claude Code
+                <small>
+                  Run this in a terminal. The assistant can then scan and read sizes, so folder and project names go to the service behind it. It respects your Never scan list and can't delete anything.
+                </small>
+                <code className="mono command">{connectCommand(program)}</code>
+              </div>
+              <CopyButton text={connectCommand(program)} />
+            </div>
+          </div>
+        </>
+      )}
       <h2 className="list-title">About</h2>
       <div className="list">
         <div className="settings-row">

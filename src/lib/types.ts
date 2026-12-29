@@ -65,6 +65,31 @@ export interface ScanOptions {
   largeFileMb: number;
 }
 
+/** What the assistant connector (`gnom mcp`) needs to know of the window's settings. */
+export interface ScanSettings extends ScanOptions {
+  staleDays: number;
+}
+
+/** One call an assistant made. Times are Unix milliseconds. */
+export interface AssistantEvent {
+  id: string;
+  tool: string;
+  startedAt: number;
+  endedAt: number | null;
+  ok: boolean | null;
+  detail: string | null;
+}
+
+export interface AssistantDone extends AssistantEvent {
+  client: string;
+}
+
+export interface Assistants {
+  connected: { id: string; client: string; connectedAt: number; current: AssistantEvent[] }[];
+  /** Finished calls, newest first. */
+  recent: AssistantDone[];
+}
+
 export interface CleanOutcome {
   path: string;
   ok: boolean;

@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api } from "./lib/api";
 import { ago, bytes, daysSince } from "./lib/format";
@@ -10,10 +11,11 @@ export type View = "overview" | "projects" | "caches" | "docker" | "large" | "ma
 
 export interface Toast {
   id: number;
-  kind: "ok" | "error" | "info";
+  kind: "ok" | "error" | "info" | "assistant";
   title: string;
   body?: string;
-  action?: { label: string; run: () => void };
+  /** `icon` is the refresh arrow unless set; null for none. */
+  action?: { label: string; run: () => void; icon?: LucideIcon | null };
 }
 
 interface Store {
@@ -28,6 +30,8 @@ interface Store {
   progress: ScanProgress | null;
   startScan: () => void;
   cancelScan: () => void;
+  /** Opens the scan saved on disk, which an assistant may have just refreshed. */
+  showSavedScan: () => void;
   selected: Set<string>;
   toggle: (path: string) => void;
   setMany: (paths: string[], on: boolean) => void;
@@ -148,6 +152,33 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       .finally(() => setScanning(false));
   }, [scanning, settings.roots, settings.exclude, settings.largeFileMb, loadDocker, toast]);
 
+  // A card can wait on screen while a scan or a delete starts, so ask what is going on now.
+  const busy = useRef(false);
+  busy.current = scanning || cleaning;
+  const showSavedScan = useCallback(() => {
+    if (busy.current) {
+      toast({ kind: "info", title: "gnom is busy", body: "Try again once the current scan or delete has finished." });
+      return;
+    }
+    api
+      .lastScan()
+      .then((r) => {
+        if (!r) return;
+        setResult(r);
+        setSelected(new Set());
+        setConfirmOpen(false);
+        setView("overview");
+      })
+      .catch((e) => toast({ kind: "error", title: "Couldn't open the results", body: String(e) }));
+  }, [toast]);
+
+  const { roots, exclude, largeFileMb, staleDays } = settings;
+  useEffect(() => {
+    api
+      .shareSettings({ roots, exclude, largeFileMb, staleDays })
+      .catch((e) => toast({ kind: "error", title: "Couldn't save the scan settings for assistants", body: `A connected assistant may still use the old folders. ${String(e)}` }));
+  }, [roots, exclude, largeFileMb, staleDays, toast]);
+
   const findingByPath = useMemo(() => new Map(result?.findings.map((f) => [f.path, f]) ?? []), [result]);
   const selectedFindings = useMemo(
     () => [...selected].map((p) => findingByPath.get(p)).filter((f): f is Finding => !!f),
@@ -233,6 +264,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     progress,
     startScan,
     cancelScan: () => void api.cancelScan(),
+    showSavedScan,
     selected,
     toggle,
     setMany,

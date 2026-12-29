@@ -1,6 +1,6 @@
 [package]
 name = "gnom"
-version = "0.5.4"
+version = "0.6.0"
 description = "gnom: find and clear dev junk eating your disk"
 authors = ["arbxz"]
 edition = "2021"
@@ -28,6 +28,9 @@ serde_json = "1"
 rayon = "1.12.0"
 trash = "5.2.9"
 dirs = "7.0.0"
+# The assistant connector (`gnom mcp`). Default features are off to leave chrono out (RUSTSEC-2026-0543).
+rmcp = { version = "3.15.0", default-features = false, features = ["base64", "macros", "server", "transport-io"] }
+tokio = { version = "1", features = ["rt-multi-thread", "time", "sync"] }
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration

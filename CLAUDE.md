@@ -4,6 +4,8 @@ Tauri 2 desktop app that finds dev junk (node_modules, build output, caches, Doc
 
 - Run the app with `pnpm tauri dev`, or the UI alone with `pnpm dev`.
 - Checks: `pnpm typecheck`, `pnpm test` (Vitest), `pnpm build`. The Rust tests run with `cargo test` in `src-tauri`.
+- `gnom mcp` is the assistant connector (`src-tauri/src/mcp.rs`). It only looks: never give it a tool that deletes, moves or runs a clean command. The window learns who is connected from the files in `src-tauri/src/assistants.rs`.
+- To try a debug build without touching your real scan, set `GNOM_DATA_DIR` to an empty folder.
 - The default branch is `master`. A pushed `vX.Y.Z` tag starts `.github/workflows/release.yml`.
 
 ## Practices

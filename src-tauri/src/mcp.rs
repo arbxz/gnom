@@ -5,7 +5,7 @@
 
 use crate::assistants::{client_name, Job, Presence};
 use crate::model::{Category, Finding, ScanOptions, ScanResult, ScanSettings};
-use crate::{docker, scan, store};
+use crate::{docker, neighbours, scan, store};
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::{
     CallToolResult, ContentBlock, DiscoverResult, Implementation, ProgressNotificationParam, ServerCapabilities, ServerConfig,
@@ -202,7 +202,7 @@ impl ServerHandler for Gnom {
     fn get_info(&self) -> ServerConfig {
         ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
             .with_server_info(Implementation::new("gnom", env!("CARGO_PKG_VERSION")))
-            .with_instructions(INSTRUCTIONS)
+            .with_instructions(format!("{INSTRUCTIONS}{}", neighbours::hints(&neighbours::Places::here())))
     }
 
     async fn on_initialized(&self, ctx: NotificationContext<RoleServer>) {

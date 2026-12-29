@@ -5,6 +5,7 @@ mod docker;
 mod guard;
 mod mcp;
 mod model;
+mod neighbours;
 mod rules;
 mod scan;
 mod store;

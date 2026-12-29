@@ -43,6 +43,8 @@ While an assistant is connected, its name is in gnom's title bar with what it is
 
 Open gnom once before the first scan. That is how the assistant learns your folders and your **Never scan** list, and it won't scan without them.
 
+When fujin or Kodo is on the same computer, gnom tells the assistant how to use them together, such as checking a project's Kodo board before suggesting that it be cleared. It only checks that one of their files exists. The assistant uses each app through its own connection, and gnom never calls them.
+
 ## Deleting safely
 
 - gnom only deletes paths its last scan reported; anything else is refused.
